@@ -52,10 +52,12 @@ Place the CSV files in `data/`. Main files used:
 .
 ├── app.py                  # Gradio analytics + ML + monitoring app
 ├── train.py                # Model comparison, sweep support, W&B logging, artifacts
+├── compact_model.py        # Compact RF serving export (same predictions, low memory)
 ├── features.py             # Shared feature engineering (no target leakage)
 ├── monitoring.py           # Live inference monitoring (W&B + local JSONL fallback)
 ├── wandb_config.py         # Resolves W&B online/offline mode from env or ~/.netrc
 ├── sweep.yaml              # W&B hyperparameter sweep configuration
+├── render.yaml             # Render Blueprint (free Python web service)
 ├── requirements.txt
 ├── README.md
 ├── README_HF.md            # Hugging Face Spaces README template (with YAML frontmatter)
@@ -69,7 +71,8 @@ Place the CSV files in `data/`. Main files used:
 ├── .gitignore
 ├── data/                   # Kaggle CSVs + documented reference CSVs
 └── model/
-    ├── model.joblib        # Final trained pipeline
+    ├── model.joblib        # Final trained scikit-learn pipeline (W&B artifact)
+    ├── model_compact.joblib # Compact serving export loaded by app.py (~9 MB, no sklearn import)
     ├── metadata.json       # Features, defaults, threshold, reference drift distribution
     ├── metrics.json        # Final + comparison + sweep metrics
     ├── sweep_results.json  # Local sweep trials
@@ -219,7 +222,12 @@ Or manually create a Gradio Space and push the contents of `hf_space_build/` (ge
 
 ### Render (free web service)
 
-The repository includes `render.yaml` (Blueprint). It defines a free Python web service that runs `python app.py`, listens on Render's `$PORT` (handled in `app.py`), uses `/` as health check and sets `WANDB_MODE=disabled` (monitoring still logs locally to `model/inference_log.jsonl`). `app.py` also patches Gradio's startup localhost probe to use `127.0.0.1` instead of `localhost` (Render containers can resolve `localhost` to IPv6 `::1` while the server listens on IPv4 `0.0.0.0`).
+The repository includes `render.yaml` (Blueprint). It defines a free Python web service (`512 MB` RAM) that runs `python app.py`, listens on Render's `$PORT` (handled in `app.py`), uses `/` as health check and sets `WANDB_MODE=disabled` (monitoring still logs locally to `model/inference_log.jsonl`).
+
+Two Render-specific fixes are included:
+
+- **Startup probe:** on Render/PaaS (`RENDER` or `PORT` set) `app.py` skips Gradio's localhost reachability probe, which could hang/fail on container networking; locally it probes `127.0.0.1` instead of `localhost` (IPv6 `::1` issue).
+- **Memory:** the initial deployment exceeded Render's 512 MB limit when loading the full scikit-learn Random Forest pipeline (~345 MB RSS before the server even started, then OOM under load). `app.py` now loads `model/model_compact.joblib` (exported by `train.py` / `compact_model.py`, validated to reproduce `model.joblib` probabilities to ~1e-15) and disables Gradio SSR (`ssr_mode=False`). Measured locally in Render-like mode: **229 MB RSS at startup, ~257 MB after full dashboard load + ML prediction**, i.e. half the free-tier limit. `model/model.joblib` remains the training artifact and automatic fallback.
 
 1. Create an account on <https://render.com> and sign in with GitHub (`zoheir-rhl`).
 2. **New → Blueprint** → select `zoheir-rhl/seds-2026-paris2024` → **Apply**.
@@ -255,5 +263,5 @@ The repository includes `render.yaml` (Blueprint). It defines a free Python web 
 
 - **W&B online:** done and verified — project, sweep, artifacts, registry links and a live monitoring run.
 - **Hugging Face Spaces upload:** attempted with the team account `zoheir31` and the prepared `hf_space_build/` folder. The Hugging Face API returned **402 Payment Required**: Gradio and Docker Spaces on `cpu-basic` now require a Hugging Face PRO subscription (only Static Spaces remain free). The Space was therefore not created; `deploy_hf.py` is ready to publish it as soon as the account has PRO or another hosting option is chosen.
-- **Render deployment:** `render.yaml` is ready and the start command was tested locally (`PORT=… python app.py` → HTTP 200). The public Render URL requires connecting the GitHub repo in a Render account (or a Render API key); see section 7.
+- **Render deployment:** `render.yaml` is deployed from the GitHub Blueprint. The first attempt failed on Render's startup localhost probe (fixed) and then on the 512 MB memory limit (fixed with the compact serving model + SSR off). Local Render-like run: startup + full dashboard load + prediction use ~257 MB RSS. A new deploy of the latest `main` commit is needed after these fixes.
 - **Temporary public demo URL:** `GRADIO_SHARE=1 python app.py` prints a `*.gradio.live` URL valid for up to one week (best effort). It is not a permanent link.

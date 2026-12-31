@@ -132,9 +132,19 @@ def load_data():
 def load_model():
     meta_path = MODEL_DIR / "metadata.json"
     model_path = MODEL_DIR / "model.joblib"
-    if not meta_path.exists() or not model_path.exists():
+    compact_path = MODEL_DIR / "model_compact.joblib"
+    if not meta_path.exists() or not (compact_path.exists() or model_path.exists()):
         return None, None
     metadata = json.loads(meta_path.read_text())
+    # Prefer the compact serving export (~10 MB, no scikit-learn import needed)
+    # so the app stays comfortably below small PaaS memory limits.
+    if compact_path.exists():
+        try:
+            from compact_model import load_compact_model
+
+            return load_compact_model(compact_path), metadata
+        except Exception:
+            pass
     model = joblib.load(model_path)
     return model, metadata
 
@@ -1042,4 +1052,7 @@ if __name__ == "__main__":
         show_error=True,
         css=CSS,
         share=share,
+        # Keep the serving container as a single Python process (no Node SSR
+        # worker) to save memory on free PaaS instances.
+        ssr_mode=False,
     )

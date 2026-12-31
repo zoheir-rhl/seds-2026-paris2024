@@ -41,6 +41,7 @@ from sklearn.model_selection import StratifiedKFold, learning_curve, train_test_
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
+from compact_model import export_compact_model
 from features import (
     CATEGORICAL_FEATURES,
     FEATURE_COLUMNS,
@@ -453,6 +454,24 @@ def save_final_artifacts(
     }
 
     joblib.dump(final_pipeline, MODEL_DIR / "model.joblib", compress=3)
+    # Compact serving export (same predictions, ~10 MB, no sklearn at runtime).
+    compact_path = MODEL_DIR / "model_compact.joblib"
+    try:
+        compact_report = export_compact_model(
+            final_pipeline,
+            compact_path,
+            sample_frame=train_val[FEATURE_COLUMNS].sample(
+                n=min(1000, len(train_val)), random_state=seed
+            ),
+        )
+        print(
+            "Saved compact serving model to "
+            f"{compact_path} (max prob diff {compact_report['max_abs_prob_diff']:.2e})"
+        )
+    except Exception as exc:
+        print(f"[warn] compact model export skipped: {exc}")
+        if compact_path.exists():
+            compact_path.unlink()
     (MODEL_DIR / "metadata.json").write_text(json.dumps(metadata, indent=2))
     metrics_payload = {
         "generated_at_utc": metadata["trained_at_utc"],

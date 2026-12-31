@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 BUILD = ROOT / "hf_space_build"
 
-FILES = ["app.py", "features.py", "monitoring.py", "wandb_config.py", "requirements.txt"]
+FILES = ["app.py", "compact_model.py", "features.py", "monitoring.py", "wandb_config.py", "requirements.txt"]
 DATA_FILES = [
     "athletes.csv",
     "medallists.csv",
@@ -32,6 +32,7 @@ DATA_FILES = [
 ]
 MODEL_FILES = [
     "model.joblib",
+    "model_compact.joblib",
     "metadata.json",
     "metrics.json",
     "wandb_artifact_info.json",
