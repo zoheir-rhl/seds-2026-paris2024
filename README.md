@@ -219,7 +219,7 @@ Or manually create a Gradio Space and push the contents of `hf_space_build/` (ge
 
 ### Render (free web service)
 
-The repository includes `render.yaml` (Blueprint). It defines a free Python web service that runs `python app.py`, listens on Render's `$PORT` (handled in `app.py`), uses `/` as health check and sets `WANDB_MODE=disabled` (monitoring still logs locally to `model/inference_log.jsonl`).
+The repository includes `render.yaml` (Blueprint). It defines a free Python web service that runs `python app.py`, listens on Render's `$PORT` (handled in `app.py`), uses `/` as health check and sets `WANDB_MODE=disabled` (monitoring still logs locally to `model/inference_log.jsonl`). `app.py` also patches Gradio's startup localhost probe to use `127.0.0.1` instead of `localhost` (Render containers can resolve `localhost` to IPv6 `::1` while the server listens on IPv4 `0.0.0.0`).
 
 1. Create an account on <https://render.com> and sign in with GitHub (`zoheir-rhl`).
 2. **New → Blueprint** → select `zoheir-rhl/seds-2026-paris2024` → **Apply**.

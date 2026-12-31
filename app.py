@@ -31,6 +31,24 @@ from features import (
 )
 from monitoring import InferenceMonitor
 
+# Gradio verifies that its local URL is reachable before finishing launch().
+# On some containers (e.g. Render) "localhost" resolves to IPv6 ::1 while the
+# server listens on IPv4 0.0.0.0, which triggers a misleading "localhost is not
+# accessible" ValueError. Probe 127.0.0.1 instead of localhost for that check.
+try:
+    import gradio.networking as _gradio_networking
+
+    _gradio_url_ok = _gradio_networking.url_ok
+
+    def _url_ok_ipv4(url: str) -> bool:
+        if "://localhost" in url:
+            url = url.replace("://localhost", "://127.0.0.1", 1)
+        return _gradio_url_ok(url)
+
+    _gradio_networking.url_ok = _url_ok_ipv4
+except Exception:  # pragma: no cover - keep working if Gradio internals change
+    pass
+
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
 MODEL_DIR = ROOT / "model"
