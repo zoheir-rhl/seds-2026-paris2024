@@ -31,21 +31,26 @@ from features import (
 )
 from monitoring import InferenceMonitor
 
-# Gradio verifies that its local URL is reachable before finishing launch().
-# On some containers (e.g. Render) "localhost" resolves to IPv6 ::1 while the
-# server listens on IPv4 0.0.0.0, which triggers a misleading "localhost is not
-# accessible" ValueError. Probe 127.0.0.1 instead of localhost for that check.
+# Gradio runs a localhost reachability probe (HEAD on its local URL) before
+# finishing launch(). On PaaS containers such as Render this probe can hang
+# (IPv6 localhost resolution / HEAD request) and raise a misleading "localhost
+# is not accessible" ValueError even though the server is listening correctly.
+# Render exposes the RENDER and PORT variables; skip the probe there. Locally,
+# probe 127.0.0.1 instead of localhost for the same IPv6 reason.
 try:
     import gradio.networking as _gradio_networking
 
-    _gradio_url_ok = _gradio_networking.url_ok
+    if os.getenv("RENDER") or os.getenv("PORT"):
+        _gradio_networking.url_ok = lambda url: True
+    else:
+        _gradio_url_ok = _gradio_networking.url_ok
 
-    def _url_ok_ipv4(url: str) -> bool:
-        if "://localhost" in url:
-            url = url.replace("://localhost", "://127.0.0.1", 1)
-        return _gradio_url_ok(url)
+        def _url_ok_ipv4(url: str) -> bool:
+            if "://localhost" in url:
+                url = url.replace("://localhost", "://127.0.0.1", 1)
+            return _gradio_url_ok(url)
 
-    _gradio_networking.url_ok = _url_ok_ipv4
+        _gradio_networking.url_ok = _url_ok_ipv4
 except Exception:  # pragma: no cover - keep working if Gradio internals change
     pass
 
