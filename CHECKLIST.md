@@ -65,5 +65,6 @@ Status legend: ✅ done and verified locally · ⚠️ done locally, online acti
 | README documentation | ✅ | `README.md` (English) |
 | Hugging Face Spaces preparation | ✅ ready / ❌ upload blocked | `README_HF.md`, `deploy_hf.py --dry-run` staging OK; upload attempted with account `zoheir31` but Hugging Face returned **402 Payment Required** (Gradio/Docker Spaces on `cpu-basic` require a PRO subscription; only Static Spaces are free) |
 | GitHub repository | ✅ | <https://github.com/zoheir-rhl/seds-2026-paris2024> (`main`, commit `70e9049`) |
-| Live Gradio app public link | ✅ temporary / ⚠️ permanent pending HF | `GRADIO_SHARE=1 python app.py` produces a temporary `*.gradio.live` URL (valid up to 1 week, best effort); permanent link requires the HF upload above |
+| Render deployment configuration | ✅ ready / ⚠️ deploy | `render.yaml` Blueprint (free Python web service, `$PORT` support, health check `/`, `WANDB_MODE=disabled`); local Render-like start tested HTTP 200; connect the repo at render.com to get the public URL |
+| Live Gradio app public link | ✅ temporary / ⚠️ permanent pending Render | `GRADIO_SHARE=1 python app.py` produces a temporary `*.gradio.live` URL; permanent URL comes from the Render Blueprint |
 | Project video demo | ✅ generated / script available | `demo/paris2024_demo.mp4` recorded with Playwright + ffmpeg (English subtitles + voiceover); script in `DEMO_SCRIPT.md` |

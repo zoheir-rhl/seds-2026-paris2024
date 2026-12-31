@@ -1011,9 +1011,11 @@ with gr.Blocks(title="Paris 2024 Olympics — Analytics & ML") as demo:
 
 if __name__ == "__main__":
     share = os.getenv("GRADIO_SHARE", "false").lower() in {"1", "true", "yes"}
+    # Render (and most PaaS providers) inject the listening port via $PORT.
+    port = int(os.getenv("GRADIO_SERVER_PORT") or os.getenv("PORT", "7860"))
     demo.launch(
         server_name=os.getenv("GRADIO_SERVER_NAME", "0.0.0.0"),
-        server_port=int(os.getenv("GRADIO_SERVER_PORT", "7860")),
+        server_port=port,
         show_error=True,
         css=CSS,
         share=share,

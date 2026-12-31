@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: paris2024-olympics-ml
+    runtime: python
+    plan: free
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: python app.py
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: GRADIO_SERVER_NAME
+        value: 0.0.0.0
+      - key: GRADIO_SHARE
+        value: "false"
+      - key: GRADIO_ANALYTICS_ENABLED
+        value: "False"
+      - key: WANDB_MODE
+        value: disabled
