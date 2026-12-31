@@ -1,0 +1,243 @@
+# 🏅 Paris 2024 Olympic Games — Analytics & ML Dashboard
+
+End-to-end project for the SEDS 2026 team assignment:
+
+- **Descriptive analytics** in Gradio (KPIs, maps, athlete profiles, schedules, venues).
+- **Machine learning** predicting whether an athlete wins a medal at Paris 2024.
+- **MLOps** with Weights & Biases (runs, hyperparameter sweep, loss curves, dataset/model artifacts, Model Registry).
+- **Live monitoring** of Gradio queries, predictions, latency, user feedback and prediction drift.
+
+The interface and code are in English. All missing information in the dataset is explicitly labelled rather than invented.
+
+---
+
+## 1. Dataset
+
+Source: [Kaggle — Paris 2024 Olympic Summer Games](https://www.kaggle.com/datasets/piterfm/paris-2024-olympic-summer-games) (`piterfm/paris-2024-olympic-summer-games`).
+
+Place the CSV files in `data/`. Main files used:
+
+| File | Rows | Role |
+|---|---:|---|
+| `athletes.csv` | 11,113 | Athlete roster, demographics, physical data, profile fields |
+| `medallists.csv` | 2,315 | Athletes who won at least one medal (target + profile medals) |
+| `medals.csv` | 1,044 | One row per medal (country, sport, event, medal type) |
+| `events.csv` | 329 | Event → sport mapping |
+| `schedules.csv` | 3,895 | Session schedule with start/end timestamps and venues |
+| `venues.csv` | 35 | Venue names, sports and dates |
+| `nocs.csv` | 224 | NOC reference table |
+
+### Data quality findings and explicit handling
+
+| Missing / absent information | Finding | Visible solution |
+|---|---|---|
+| Height | 3 NaN + 6,032 zeros (0 means missing) → only 5,078 usable | Treated as missing, imputed in the model pipeline; `height_missing` flag feature; UI shows “Not available” |
+| Weight | 5 NaN + 10,792 zeros → only 316 usable (~3%) | Shown in profile card as “Not available” when missing; **not used by the model** (stated in UI) |
+| Coach | 2,891 missing (~26%) | Profile card shows “Not available (missing in dataset)” |
+| Athlete photos | **No photo/image column in the dataset** | Initials avatar + explicit “Photo unavailable in dataset” label |
+| Venue coordinates | **Not present in `venues.csv`** | Geocoded separately into `data/venue_coordinates.csv` with a `source` column (OpenStreetMap Nominatim ODbL for 33 venues, Wikipedia/Wikidata for 2); map note states coordinates are not from Kaggle |
+| Continent | Not present in the dataset | Reference mapping `data/noc_reference.csv` (NOC → ISO-3 → continent) generated with `country_converter`; `AIN` and `EOR` mapped to `Other` |
+| Malformed list values | 3 rows use unquoted brackets such as `[Athletics]` | `parse_list()` in `features.py` handles both normal lists and this malformed format |
+
+> `data/venue_coordinates.csv` and `data/noc_reference.csv` are documented reference tables, not Kaggle data. `Le Bourget Sport Climbing Venue` is geocoded at the town centroid (approximation noted in the source table).
+
+---
+
+## 2. Project structure
+
+```
+.
+├── app.py                  # Gradio analytics + ML + monitoring app
+├── train.py                # Model comparison, sweep support, W&B logging, artifacts
+├── features.py             # Shared feature engineering (no target leakage)
+├── monitoring.py           # Live inference monitoring (W&B + local JSONL fallback)
+├── wandb_config.py         # Resolves W&B online/offline mode from env or ~/.netrc
+├── sweep.yaml              # W&B hyperparameter sweep configuration
+├── requirements.txt
+├── README.md
+├── README_HF.md            # Hugging Face Spaces README template (with YAML frontmatter)
+├── deploy_hf.py            # Builds a Space staging folder and optionally uploads it
+├── CHECKLIST.md            # Requirement checklist
+├── DEMO_SCRIPT.md          # Demo video script (5–7 min live presentation)
+├── demo/
+│   ├── paris2024_demo.mp4  # Recorded 2:21 demo (English voiceover + burned subtitles)
+│   ├── paris2024_demo.srt  # Sidecar subtitle file
+│   └── record_demo.py      # Script that rebuilds the demo video with Playwright + ffmpeg
+├── .gitignore
+├── data/                   # Kaggle CSVs + documented reference CSVs
+└── model/
+    ├── model.joblib        # Final trained pipeline
+    ├── metadata.json       # Features, defaults, threshold, reference drift distribution
+    ├── metrics.json        # Final + comparison + sweep metrics
+    ├── sweep_results.json  # Local sweep trials
+    └── wandb_artifact_info.json
+```
+
+---
+
+## 3. Installation
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+---
+
+## 4. Machine learning task
+
+**Target:** `medal_winner = 1` if the athlete's `code` appears in `medallists.csv`, else `0`.
+
+- 11,113 athletes, **2,054 medal winners (18.48%)** → class imbalance.
+- **No data leakage:** only pre-competition information is used:
+  - categorical: `gender`, `country_code`, `sport` (primary discipline),
+  - numeric: `age` at 26 July 2024, `height` (NaN if missing), `height_missing`,
+    `delegation_size`, `delegation_num_sports` (computed from the entry roster only).
+  - `medals.csv` / `medallists.csv` define the target only and are never features.
+- **Split:** stratified 70% train / 15% validation / 15% test. The decision threshold is tuned on validation to maximize F1, then the selected model is refit on train+validation and evaluated once on the held-out test set.
+- **Imbalance handling:** `class_weight="balanced"` (or `balanced_subsample` for Random Forest) + threshold tuning; metrics are precision, recall, F1 and **PR-AUC** (average precision), plus ROC-AUC, log loss and confusion matrix.
+- **Models compared:** Logistic Regression, Random Forest, HistGradientBoosting.
+- **Sweep:** `sweep.yaml` searches model type and hyperparameters (random search) optimizing validation PR-AUC.
+- **Loss curves:** learning curves (train vs validation log loss) are logged to W&B for the comparison runs and the final run.
+
+### Results (held-out test set, 1,667 athletes, 308 positives)
+
+Model comparison (each model trained on the 70% train split, threshold tuned on validation):
+
+| Model | Precision | Recall | F1 | PR-AUC |
+|---|---:|---:|---:|---:|
+| Logistic Regression | 0.376 | 0.672 | 0.483 | 0.388 |
+| Random Forest | 0.547 | 0.662 | 0.599 | 0.650 |
+| HistGradientBoosting | 0.525 | 0.578 | 0.550 | 0.603 |
+
+Sweep best configuration (`random_forest`, `max_depth=24`, `n_estimators=200`, `min_samples_leaf=1`, validation PR-AUC **0.717**) refit on train+validation:
+
+| Final model | Precision | Recall | F1 | PR-AUC | ROC-AUC | Threshold |
+|---|---:|---:|---:|---:|---:|---:|
+| Random Forest (final) | 0.680 | 0.682 | 0.681 | **0.760** | 0.893 | 0.459 |
+
+For reference, predicting the majority class gives PR-AUC ≈ 0.185 (positive rate). At threshold 0.5 the final model reaches precision 0.732, recall 0.656 and F1 0.692.
+
+> These metrics are from the online run saved in `model/metrics.json`. No result is fabricated.
+
+### Run training
+
+```bash
+# Compare the 3 models, log runs, train final model and save artifacts
+python train.py
+
+# Hyperparameter sweep (6 trials) then final model with the best config
+python train.py --sweep --trials 6
+
+# Single model with custom hyperparameters
+python train.py --model logistic --C 0.5
+```
+
+### Weights & Biases
+
+Credentials are read **only from environment variables** (never hardcoded):
+
+```bash
+export WANDB_API_KEY="..."          # optional; if absent runs are offline
+export WANDB_PROJECT="seds-2026-paris2024"
+export WANDB_ENTITY="your-entity"   # optional
+```
+
+- W&B mode is resolved automatically: **online** when `WANDB_API_KEY` is set or credentials already exist locally (e.g. `~/.netrc` for the configured W&B server), otherwise **offline** (`WANDB_MODE` overrides this).
+- In online mode, `python train.py --sweep` uses a real W&B Sweep (`wandb.sweep` + `wandb.agent`) with the search space from `sweep.yaml`; offline mode performs the same random search locally over the `sweep.yaml` space, logging every trial as an offline W&B run.
+- Runs log config, validation/test metrics, confusion matrix, comparison table and loss-curve plots.
+- The final run logs the **dataset artifact** (`paris2024-olympic-dataset`) and **model artifact** (`paris2024-medal-predictor`), creates/reuses the W&B Registry `paris2024`, and links both artifacts into the registry collections (`paris2024-olympic-dataset`, `paris2024-medal-predictor`).
+- Online project used for this submission:
+  - Project: <https://forge.coreweave.com/wandb/zoheir-cole-sup-rieure-en-informatique-sidi-bel-abbes/seds-2026-paris2024>
+  - Sweep: <https://forge.coreweave.com/wandb/zoheir-cole-sup-rieure-en-informatique-sidi-bel-abbes/seds-2026-paris2024/sweeps/7jsg3kdj>
+  - Registry: <https://forge.coreweave.com/wandb/zoheir-cole-sup-rieure-en-informatique-sidi-bel-abbes-org/registry/paris2024>
+  - Final run: `mz3xxvac` — monitoring run example: `wasczobo`
+- Offline runs (if any) can be synced later with `wandb sync wandb/offline-run-*`.
+
+---
+
+## 5. Gradio application
+
+```bash
+python app.py
+# open http://127.0.0.1:7860
+```
+
+### Global filters (top bar)
+
+Multiselect **Country (NOC)**, multiselect **Sport**, and **Medal type** checkboxes (Gold/Silver/Bronze). Every change dynamically refreshes all analytical tabs and the athlete list.
+
+### Tabs
+
+1. **Overview & KPIs** — Total Athletes, Countries, Sports, Medals, Events; Medal Distribution donut; Top 10 Medal Standings bar chart.
+2. **Global & Continental Analysis** — choropleth map of medals by country; sunburst hierarchy Continent → Country → Sport → Medal; side-by-side grouped bar charts for top 10 countries and continents.
+3. **Athlete Performance & Profiles** — searchable athlete dropdown; profile card (full name, NOC, gender, age, height, weight, coach, disciplines, events, medals, initials avatar with explicit missing-photo label); age violin plot; age box plot by top 15 sports; gender distribution.
+4. **Competition Arena & Schedule** — interactive Gantt/timeline of sessions (aggregated by discipline/day when >300 sessions, with a note); venue map (Plotly scatter map; uses `scatter_mapbox` when available, otherwise Plotly ≥7 MapLibre `scatter_map`) with coordinate-source note.
+5. **ML Medal Predictor** — custom inputs (gender, NOC, sport, age, height + “height unknown”, weight display only); medal probability; predicted outcome; **confidence score**; occlusion-based explanation chart (Δ probability vs training baseline) and top positive/negative factors; thumbs up/down feedback; live monitoring panel.
+
+### Explainability
+
+The explanation is **model-agnostic occlusion**: each factor is replaced by the training baseline (mode/median) and the change in predicted probability is reported. Country includes delegation size/sports context. It explains the model's behavior, not causality.
+
+---
+
+## 6. Monitoring
+
+Every prediction logs:
+
+- query features, probability, predicted class, latency (ms),
+- rolling mean probability vs reference training mean,
+- **prediction drift** via PSI (Population Stability Index) between the last 50 predicted probabilities and the training score distribution stored in `model/metadata.json` (PSI < 0.1 stable, 0.1–0.2 moderate, ≥ 0.2 high),
+- user feedback (👍 / 👎) with the query id.
+
+Logs go to the W&B run created by the app (`job_type="inference-monitoring"`) and to a local fallback `model/inference_log.jsonl`. W&B mode follows the same automatic rule as training (env key or local credentials → online, otherwise offline). On Hugging Face Spaces, add `WANDB_API_KEY` as a Space secret to enable online monitoring. To create a temporary shareable Gradio URL locally, run `GRADIO_SHARE=1 python app.py`.
+
+---
+
+## 7. Deployment on Hugging Face Spaces
+
+See `README_HF.md` for the Space frontmatter. Quick preparation:
+
+```bash
+# 1) Build a clean staging folder (no venv, no wandb offline runs)
+python deploy_hf.py --dry-run
+
+# 2) Upload to a Gradio Space (requires huggingface_hub and a token with write access)
+pip install huggingface_hub
+export HF_TOKEN="hf_..."
+export HF_SPACE_ID="your-username/paris2024-olympics-ml"
+python deploy_hf.py
+```
+
+Or manually create a Gradio Space and push the contents of `hf_space_build/` (generated by `--dry-run`), renaming `README_HF.md` to `README.md` (the script already does this in the staging folder). Add `WANDB_API_KEY`, `WANDB_PROJECT`, `WANDB_ENTITY` as Space secrets/variables for online tracking. The app loads the committed `data/` and `model/` files; `train.py` is not needed at runtime.
+
+---
+
+## 8. Limitations to mention in the presentation
+
+- The model uses only pre-competition features available in the dataset; no historical results or world rankings are included.
+- Weight is too sparse (~3% valid) to be a useful feature.
+- PR-AUC/F1 are modest because many strong athletes lose in single-elimination formats and team events; the target is inherently noisy.
+- The final Logistic/GB models were weaker than the tuned Random Forest; the sweep selected Random Forest (validation PR-AUC 0.717, test PR-AUC 0.760).
+- Venue coordinates and continents come from documented external reference tables (not Kaggle), clearly labelled in the UI and repository.
+
+---
+
+## 9. Demo video
+
+- Recorded video: `demo/paris2024_demo.mp4` (2:21, 1280×720, H.264 + AAC, English voiceover and burned English subtitles).
+- Subtitles: `demo/paris2024_demo.srt`.
+- The video shows the five app tabs, live filtering, an athlete profile with the explicit missing-photo label, ML prediction + explanation + feedback + monitoring panel, and a closing slide with the real metrics, W&B sweep/registry and artifacts read from `model/`.
+- To rebuild it (app must be running on port 7860):
+  ```bash
+  GRADIO_SHARE=1 python app.py &
+  python demo/record_demo.py
+  ```
+  Requires Playwright (`playwright install ffmpeg`) and Chrome at `/usr/bin/google-chrome` (override with `CHROME_PATH`).
+
+## 10. Status of online actions
+
+- **W&B online:** done and verified — project, sweep, artifacts, registry links and a live monitoring run.
+- **Hugging Face Spaces upload:** not executed here because no Hugging Face write token is configured in this environment. Run `HF_TOKEN=... HF_SPACE_ID=... python deploy_hf.py` to publish the prepared `hf_space_build/` folder; see section 7.
+- **Temporary public demo URL:** `GRADIO_SHARE=1 python app.py` prints a `*.gradio.live` URL valid for up to one week (best effort). It is not a permanent link.

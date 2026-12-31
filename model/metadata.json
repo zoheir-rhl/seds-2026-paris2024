@@ -1,0 +1,1202 @@
+{
+  "trained_at_utc": "2026-12-31T11:10:17.092828+00:00",
+  "model_type": "random_forest",
+  "config": {
+    "model_type": "random_forest",
+    "C": 0.05,
+    "rf_max_depth": 24,
+    "rf_n_estimators": 200,
+    "rf_min_samples_leaf": 1,
+    "hgb_learning_rate": 0.08,
+    "hgb_max_iter": 300,
+    "hgb_max_leaf_nodes": 63,
+    "hgb_l2_regularization": 0.1,
+    "seed": 42
+  },
+  "threshold": 0.458796417068251,
+  "feature_columns": [
+    "gender",
+    "country_code",
+    "sport",
+    "age",
+    "height",
+    "height_missing",
+    "delegation_size",
+    "delegation_num_sports"
+  ],
+  "categorical_features": [
+    "gender",
+    "country_code",
+    "sport"
+  ],
+  "numeric_features": [
+    "age",
+    "height",
+    "height_missing",
+    "delegation_size",
+    "delegation_num_sports"
+  ],
+  "medians": {
+    "age": 26.4,
+    "height": 178.0,
+    "height_missing": 1.0,
+    "delegation_size": 177.0,
+    "delegation_num_sports": 27.0
+  },
+  "modes": {
+    "gender": "Male",
+    "country_code": "USA",
+    "sport": "Athletics"
+  },
+  "categories": {
+    "gender": [
+      "Female",
+      "Male"
+    ],
+    "country_code": [
+      "AFG",
+      "AIN",
+      "ALB",
+      "ALG",
+      "AND",
+      "ANG",
+      "ANT",
+      "ARG",
+      "ARM",
+      "ARU",
+      "ASA",
+      "AUS",
+      "AUT",
+      "AZE",
+      "BAH",
+      "BAN",
+      "BAR",
+      "BDI",
+      "BEL",
+      "BEN",
+      "BER",
+      "BHU",
+      "BIH",
+      "BIZ",
+      "BOL",
+      "BOT",
+      "BRA",
+      "BRN",
+      "BRU",
+      "BUL",
+      "BUR",
+      "CAF",
+      "CAM",
+      "CAN",
+      "CAY",
+      "CGO",
+      "CHA",
+      "CHI",
+      "CHN",
+      "CIV",
+      "CMR",
+      "COD",
+      "COK",
+      "COL",
+      "COM",
+      "CPV",
+      "CRC",
+      "CRO",
+      "CUB",
+      "CYP",
+      "CZE",
+      "DEN",
+      "DJI",
+      "DMA",
+      "DOM",
+      "ECU",
+      "EGY",
+      "EOR",
+      "ERI",
+      "ESA",
+      "ESP",
+      "EST",
+      "ETH",
+      "FIJ",
+      "FIN",
+      "FRA",
+      "FSM",
+      "GAB",
+      "GAM",
+      "GBR",
+      "GBS",
+      "GEO",
+      "GEQ",
+      "GER",
+      "GHA",
+      "GRE",
+      "GRN",
+      "GUA",
+      "GUI",
+      "GUM",
+      "GUY",
+      "HAI",
+      "HKG",
+      "HON",
+      "HUN",
+      "INA",
+      "IND",
+      "IRI",
+      "IRL",
+      "IRQ",
+      "ISL",
+      "ISR",
+      "ISV",
+      "ITA",
+      "IVB",
+      "JAM",
+      "JOR",
+      "JPN",
+      "KAZ",
+      "KEN",
+      "KGZ",
+      "KIR",
+      "KOR",
+      "KOS",
+      "KSA",
+      "KUW",
+      "LAO",
+      "LAT",
+      "LBA",
+      "LBN",
+      "LBR",
+      "LCA",
+      "LES",
+      "LIE",
+      "LTU",
+      "LUX",
+      "MAD",
+      "MAR",
+      "MAS",
+      "MAW",
+      "MDA",
+      "MDV",
+      "MEX",
+      "MGL",
+      "MHL",
+      "MKD",
+      "MLI",
+      "MLT",
+      "MNE",
+      "MON",
+      "MOZ",
+      "MRI",
+      "MTN",
+      "MYA",
+      "NAM",
+      "NCA",
+      "NED",
+      "NEP",
+      "NGR",
+      "NIG",
+      "NOR",
+      "NRU",
+      "NZL",
+      "OMA",
+      "PAK",
+      "PAN",
+      "PAR",
+      "PER",
+      "PHI",
+      "PLE",
+      "PLW",
+      "PNG",
+      "POL",
+      "POR",
+      "PRK",
+      "PUR",
+      "QAT",
+      "ROU",
+      "RSA",
+      "RWA",
+      "SAM",
+      "SEN",
+      "SEY",
+      "SGP",
+      "SKN",
+      "SLE",
+      "SLO",
+      "SMR",
+      "SOL",
+      "SOM",
+      "SRB",
+      "SRI",
+      "SSD",
+      "STP",
+      "SUD",
+      "SUI",
+      "SUR",
+      "SVK",
+      "SWE",
+      "SWZ",
+      "SYR",
+      "TAN",
+      "TGA",
+      "THA",
+      "TJK",
+      "TKM",
+      "TLS",
+      "TOG",
+      "TPE",
+      "TTO",
+      "TUN",
+      "TUR",
+      "TUV",
+      "UAE",
+      "UGA",
+      "UKR",
+      "URU",
+      "USA",
+      "UZB",
+      "VAN",
+      "VEN",
+      "VIE",
+      "VIN",
+      "YEM",
+      "ZAM",
+      "ZIM"
+    ],
+    "sport": [
+      "3x3 Basketball",
+      "Archery",
+      "Artistic Gymnastics",
+      "Artistic Swimming",
+      "Athletics",
+      "Badminton",
+      "Basketball",
+      "Beach Volleyball",
+      "Boxing",
+      "Breaking",
+      "Canoe Slalom",
+      "Canoe Sprint",
+      "Cycling BMX Freestyle",
+      "Cycling BMX Racing",
+      "Cycling Mountain Bike",
+      "Cycling Road",
+      "Cycling Track",
+      "Diving",
+      "Equestrian",
+      "Fencing",
+      "Football",
+      "Golf",
+      "Handball",
+      "Hockey",
+      "Judo",
+      "Marathon Swimming",
+      "Modern Pentathlon",
+      "Rhythmic Gymnastics",
+      "Rowing",
+      "Rugby Sevens",
+      "Sailing",
+      "Shooting",
+      "Skateboarding",
+      "Sport Climbing",
+      "Surfing",
+      "Swimming",
+      "Table Tennis",
+      "Taekwondo",
+      "Tennis",
+      "Trampoline Gymnastics",
+      "Triathlon",
+      "Volleyball",
+      "Water Polo",
+      "Weightlifting",
+      "Wrestling"
+    ]
+  },
+  "country_stats": {
+    "AFG": {
+      "delegation_size": 6,
+      "delegation_num_sports": 4
+    },
+    "AIN": {
+      "delegation_size": 32,
+      "delegation_num_sports": 10
+    },
+    "ALB": {
+      "delegation_size": 8,
+      "delegation_num_sports": 4
+    },
+    "ALG": {
+      "delegation_size": 46,
+      "delegation_num_sports": 15
+    },
+    "AND": {
+      "delegation_size": 2,
+      "delegation_num_sports": 2
+    },
+    "ANG": {
+      "delegation_size": 25,
+      "delegation_num_sports": 7
+    },
+    "ANT": {
+      "delegation_size": 5,
+      "delegation_num_sports": 3
+    },
+    "ARG": {
+      "delegation_size": 143,
+      "delegation_num_sports": 25
+    },
+    "ARM": {
+      "delegation_size": 15,
+      "delegation_num_sports": 7
+    },
+    "ARU": {
+      "delegation_size": 6,
+      "delegation_num_sports": 4
+    },
+    "ASA": {
+      "delegation_size": 2,
+      "delegation_num_sports": 2
+    },
+    "AUS": {
+      "delegation_size": 475,
+      "delegation_num_sports": 42
+    },
+    "AUT": {
+      "delegation_size": 84,
+      "delegation_num_sports": 25
+    },
+    "AZE": {
+      "delegation_size": 48,
+      "delegation_num_sports": 15
+    },
+    "BAH": {
+      "delegation_size": 19,
+      "delegation_num_sports": 2
+    },
+    "BAN": {
+      "delegation_size": 5,
+      "delegation_num_sports": 4
+    },
+    "BAR": {
+      "delegation_size": 4,
+      "delegation_num_sports": 3
+    },
+    "BDI": {
+      "delegation_size": 7,
+      "delegation_num_sports": 3
+    },
+    "BEL": {
+      "delegation_size": 177,
+      "delegation_num_sports": 24
+    },
+    "BEN": {
+      "delegation_size": 5,
+      "delegation_num_sports": 3
+    },
+    "BER": {
+      "delegation_size": 8,
+      "delegation_num_sports": 5
+    },
+    "BHU": {
+      "delegation_size": 3,
+      "delegation_num_sports": 3
+    },
+    "BIH": {
+      "delegation_size": 5,
+      "delegation_num_sports": 3
+    },
+    "BIZ": {
+      "delegation_size": 1,
+      "delegation_num_sports": 1
+    },
+    "BOL": {
+      "delegation_size": 4,
+      "delegation_num_sports": 2
+    },
+    "BOT": {
+      "delegation_size": 14,
+      "delegation_num_sports": 2
+    },
+    "BRA": {
+      "delegation_size": 290,
+      "delegation_num_sports": 37
+    },
+    "BRN": {
+      "delegation_size": 14,
+      "delegation_num_sports": 5
+    },
+    "BRU": {
+      "delegation_size": 3,
+      "delegation_num_sports": 2
+    },
+    "BUL": {
+      "delegation_size": 46,
+      "delegation_num_sports": 16
+    },
+    "BUR": {
+      "delegation_size": 8,
+      "delegation_num_sports": 5
+    },
+    "CAF": {
+      "delegation_size": 4,
+      "delegation_num_sports": 3
+    },
+    "CAM": {
+      "delegation_size": 3,
+      "delegation_num_sports": 2
+    },
+    "CAN": {
+      "delegation_size": 332,
+      "delegation_num_sports": 40
+    },
+    "CAY": {
+      "delegation_size": 4,
+      "delegation_num_sports": 3
+    },
+    "CGO": {
+      "delegation_size": 4,
+      "delegation_num_sports": 3
+    },
+    "CHA": {
+      "delegation_size": 3,
+      "delegation_num_sports": 3
+    },
+    "CHI": {
+      "delegation_size": 48,
+      "delegation_num_sports": 22
+    },
+    "CHN": {
+      "delegation_size": 398,
+      "delegation_num_sports": 42
+    },
+    "CIV": {
+      "delegation_size": 13,
+      "delegation_num_sports": 4
+    },
+    "CMR": {
+      "delegation_size": 6,
+      "delegation_num_sports": 4
+    },
+    "COD": {
+      "delegation_size": 6,
+      "delegation_num_sports": 4
+    },
+    "COK": {
+      "delegation_size": 2,
+      "delegation_num_sports": 2
+    },
+    "COL": {
+      "delegation_size": 88,
+      "delegation_num_sports": 24
+    },
+    "COM": {
+      "delegation_size": 4,
+      "delegation_num_sports": 3
+    },
+    "CPV": {
+      "delegation_size": 7,
+      "delegation_num_sports": 5
+    },
+    "CRC": {
+      "delegation_size": 6,
+      "delegation_num_sports": 5
+    },
+    "CRO": {
+      "delegation_size": 73,
+      "delegation_num_sports": 16
+    },
+    "CUB": {
+      "delegation_size": 61,
+      "delegation_num_sports": 16
+    },
+    "CYP": {
+      "delegation_size": 15,
+      "delegation_num_sports": 9
+    },
+    "CZE": {
+      "delegation_size": 111,
+      "delegation_num_sports": 27
+    },
+    "DEN": {
+      "delegation_size": 131,
+      "delegation_num_sports": 23
+    },
+    "DJI": {
+      "delegation_size": 7,
+      "delegation_num_sports": 3
+    },
+    "DMA": {
+      "delegation_size": 4,
+      "delegation_num_sports": 2
+    },
+    "DOM": {
+      "delegation_size": 59,
+      "delegation_num_sports": 13
+    },
+    "ECU": {
+      "delegation_size": 40,
+      "delegation_num_sports": 14
+    },
+    "EGY": {
+      "delegation_size": 157,
+      "delegation_num_sports": 26
+    },
+    "EOR": {
+      "delegation_size": 37,
+      "delegation_num_sports": 13
+    },
+    "ERI": {
+      "delegation_size": 11,
+      "delegation_num_sports": 3
+    },
+    "ESA": {
+      "delegation_size": 8,
+      "delegation_num_sports": 7
+    },
+    "ESP": {
+      "delegation_size": 401,
+      "delegation_num_sports": 38
+    },
+    "EST": {
+      "delegation_size": 24,
+      "delegation_num_sports": 14
+    },
+    "ETH": {
+      "delegation_size": 33,
+      "delegation_num_sports": 2
+    },
+    "FIJ": {
+      "delegation_size": 36,
+      "delegation_num_sports": 7
+    },
+    "FIN": {
+      "delegation_size": 57,
+      "delegation_num_sports": 14
+    },
+    "FRA": {
+      "delegation_size": 601,
+      "delegation_num_sports": 45
+    },
+    "FSM": {
+      "delegation_size": 3,
+      "delegation_num_sports": 2
+    },
+    "GAB": {
+      "delegation_size": 5,
+      "delegation_num_sports": 4
+    },
+    "GAM": {
+      "delegation_size": 7,
+      "delegation_num_sports": 4
+    },
+    "GBR": {
+      "delegation_size": 343,
+      "delegation_num_sports": 32
+    },
+    "GBS": {
+      "delegation_size": 6,
+      "delegation_num_sports": 5
+    },
+    "GEO": {
+      "delegation_size": 28,
+      "delegation_num_sports": 9
+    },
+    "GEQ": {
+      "delegation_size": 3,
+      "delegation_num_sports": 2
+    },
+    "GER": {
+      "delegation_size": 457,
+      "delegation_num_sports": 40
+    },
+    "GHA": {
+      "delegation_size": 9,
+      "delegation_num_sports": 2
+    },
+    "GRE": {
+      "delegation_size": 100,
+      "delegation_num_sports": 17
+    },
+    "GRN": {
+      "delegation_size": 6,
+      "delegation_num_sports": 2
+    },
+    "GUA": {
+      "delegation_size": 16,
+      "delegation_num_sports": 7
+    },
+    "GUI": {
+      "delegation_size": 25,
+      "delegation_num_sports": 5
+    },
+    "GUM": {
+      "delegation_size": 8,
+      "delegation_num_sports": 6
+    },
+    "GUY": {
+      "delegation_size": 5,
+      "delegation_num_sports": 3
+    },
+    "HAI": {
+      "delegation_size": 7,
+      "delegation_num_sports": 5
+    },
+    "HKG": {
+      "delegation_size": 34,
+      "delegation_num_sports": 12
+    },
+    "HON": {
+      "delegation_size": 4,
+      "delegation_num_sports": 3
+    },
+    "HUN": {
+      "delegation_size": 177,
+      "delegation_num_sports": 22
+    },
+    "INA": {
+      "delegation_size": 29,
+      "delegation_num_sports": 12
+    },
+    "IND": {
+      "delegation_size": 112,
+      "delegation_num_sports": 16
+    },
+    "IRI": {
+      "delegation_size": 41,
+      "delegation_num_sports": 14
+    },
+    "IRL": {
+      "delegation_size": 143,
+      "delegation_num_sports": 17
+    },
+    "IRQ": {
+      "delegation_size": 23,
+      "delegation_num_sports": 5
+    },
+    "ISL": {
+      "delegation_size": 5,
+      "delegation_num_sports": 4
+    },
+    "ISR": {
+      "delegation_size": 89,
+      "delegation_num_sports": 20
+    },
+    "ISV": {
+      "delegation_size": 5,
+      "delegation_num_sports": 4
+    },
+    "ITA": {
+      "delegation_size": 397,
+      "delegation_num_sports": 37
+    },
+    "IVB": {
+      "delegation_size": 4,
+      "delegation_num_sports": 2
+    },
+    "JAM": {
+      "delegation_size": 65,
+      "delegation_num_sports": 4
+    },
+    "JOR": {
+      "delegation_size": 12,
+      "delegation_num_sports": 6
+    },
+    "JPN": {
+      "delegation_size": 431,
+      "delegation_num_sports": 41
+    },
+    "KAZ": {
+      "delegation_size": 79,
+      "delegation_num_sports": 23
+    },
+    "KEN": {
+      "delegation_size": 74,
+      "delegation_num_sports": 6
+    },
+    "KGZ": {
+      "delegation_size": 16,
+      "delegation_num_sports": 5
+    },
+    "KIR": {
+      "delegation_size": 3,
+      "delegation_num_sports": 3
+    },
+    "KOR": {
+      "delegation_size": 147,
+      "delegation_num_sports": 23
+    },
+    "KOS": {
+      "delegation_size": 9,
+      "delegation_num_sports": 4
+    },
+    "KSA": {
+      "delegation_size": 8,
+      "delegation_num_sports": 4
+    },
+    "KUW": {
+      "delegation_size": 9,
+      "delegation_num_sports": 6
+    },
+    "LAO": {
+      "delegation_size": 4,
+      "delegation_num_sports": 3
+    },
+    "LAT": {
+      "delegation_size": 29,
+      "delegation_num_sports": 14
+    },
+    "LBA": {
+      "delegation_size": 6,
+      "delegation_num_sports": 5
+    },
+    "LBN": {
+      "delegation_size": 9,
+      "delegation_num_sports": 7
+    },
+    "LBR": {
+      "delegation_size": 8,
+      "delegation_num_sports": 1
+    },
+    "LCA": {
+      "delegation_size": 4,
+      "delegation_num_sports": 3
+    },
+    "LES": {
+      "delegation_size": 3,
+      "delegation_num_sports": 2
+    },
+    "LIE": {
+      "delegation_size": 1,
+      "delegation_num_sports": 1
+    },
+    "LTU": {
+      "delegation_size": 51,
+      "delegation_num_sports": 14
+    },
+    "LUX": {
+      "delegation_size": 13,
+      "delegation_num_sports": 7
+    },
+    "MAD": {
+      "delegation_size": 7,
+      "delegation_num_sports": 5
+    },
+    "MAR": {
+      "delegation_size": 61,
+      "delegation_num_sports": 21
+    },
+    "MAS": {
+      "delegation_size": 26,
+      "delegation_num_sports": 11
+    },
+    "MAW": {
+      "delegation_size": 3,
+      "delegation_num_sports": 2
+    },
+    "MDA": {
+      "delegation_size": 26,
+      "delegation_num_sports": 10
+    },
+    "MDV": {
+      "delegation_size": 5,
+      "delegation_num_sports": 4
+    },
+    "MEX": {
+      "delegation_size": 108,
+      "delegation_num_sports": 29
+    },
+    "MGL": {
+      "delegation_size": 32,
+      "delegation_num_sports": 9
+    },
+    "MHL": {
+      "delegation_size": 4,
+      "delegation_num_sports": 3
+    },
+    "MKD": {
+      "delegation_size": 6,
+      "delegation_num_sports": 6
+    },
+    "MLI": {
+      "delegation_size": 24,
+      "delegation_num_sports": 5
+    },
+    "MLT": {
+      "delegation_size": 5,
+      "delegation_num_sports": 4
+    },
+    "MNE": {
+      "delegation_size": 19,
+      "delegation_num_sports": 6
+    },
+    "MON": {
+      "delegation_size": 6,
+      "delegation_num_sports": 6
+    },
+    "MOZ": {
+      "delegation_size": 7,
+      "delegation_num_sports": 5
+    },
+    "MRI": {
+      "delegation_size": 12,
+      "delegation_num_sports": 7
+    },
+    "MTN": {
+      "delegation_size": 2,
+      "delegation_num_sports": 2
+    },
+    "MYA": {
+      "delegation_size": 2,
+      "delegation_num_sports": 2
+    },
+    "NAM": {
+      "delegation_size": 4,
+      "delegation_num_sports": 4
+    },
+    "NCA": {
+      "delegation_size": 7,
+      "delegation_num_sports": 6
+    },
+    "NED": {
+      "delegation_size": 290,
+      "delegation_num_sports": 32
+    },
+    "NEP": {
+      "delegation_size": 7,
+      "delegation_num_sports": 6
+    },
+    "NGR": {
+      "delegation_size": 86,
+      "delegation_num_sports": 12
+    },
+    "NIG": {
+      "delegation_size": 7,
+      "delegation_num_sports": 5
+    },
+    "NOR": {
+      "delegation_size": 109,
+      "delegation_num_sports": 21
+    },
+    "NRU": {
+      "delegation_size": 1,
+      "delegation_num_sports": 1
+    },
+    "NZL": {
+      "delegation_size": 208,
+      "delegation_num_sports": 27
+    },
+    "OMA": {
+      "delegation_size": 4,
+      "delegation_num_sports": 3
+    },
+    "PAK": {
+      "delegation_size": 7,
+      "delegation_num_sports": 3
+    },
+    "PAN": {
+      "delegation_size": 8,
+      "delegation_num_sports": 6
+    },
+    "PAR": {
+      "delegation_size": 29,
+      "delegation_num_sports": 7
+    },
+    "PER": {
+      "delegation_size": 26,
+      "delegation_num_sports": 10
+    },
+    "PHI": {
+      "delegation_size": 22,
+      "delegation_num_sports": 9
+    },
+    "PLE": {
+      "delegation_size": 8,
+      "delegation_num_sports": 6
+    },
+    "PLW": {
+      "delegation_size": 3,
+      "delegation_num_sports": 2
+    },
+    "PNG": {
+      "delegation_size": 7,
+      "delegation_num_sports": 5
+    },
+    "POL": {
+      "delegation_size": 226,
+      "delegation_num_sports": 28
+    },
+    "POR": {
+      "delegation_size": 75,
+      "delegation_num_sports": 19
+    },
+    "PRK": {
+      "delegation_size": 14,
+      "delegation_num_sports": 7
+    },
+    "PUR": {
+      "delegation_size": 51,
+      "delegation_num_sports": 13
+    },
+    "QAT": {
+      "delegation_size": 13,
+      "delegation_num_sports": 5
+    },
+    "ROU": {
+      "delegation_size": 96,
+      "delegation_num_sports": 18
+    },
+    "RSA": {
+      "delegation_size": 141,
+      "delegation_num_sports": 24
+    },
+    "RWA": {
+      "delegation_size": 7,
+      "delegation_num_sports": 4
+    },
+    "SAM": {
+      "delegation_size": 24,
+      "delegation_num_sports": 9
+    },
+    "SEN": {
+      "delegation_size": 11,
+      "delegation_num_sports": 8
+    },
+    "SEY": {
+      "delegation_size": 3,
+      "delegation_num_sports": 2
+    },
+    "SGP": {
+      "delegation_size": 23,
+      "delegation_num_sports": 11
+    },
+    "SKN": {
+      "delegation_size": 3,
+      "delegation_num_sports": 2
+    },
+    "SLE": {
+      "delegation_size": 4,
+      "delegation_num_sports": 3
+    },
+    "SLO": {
+      "delegation_size": 95,
+      "delegation_num_sports": 17
+    },
+    "SMR": {
+      "delegation_size": 5,
+      "delegation_num_sports": 5
+    },
+    "SOL": {
+      "delegation_size": 2,
+      "delegation_num_sports": 2
+    },
+    "SOM": {
+      "delegation_size": 1,
+      "delegation_num_sports": 1
+    },
+    "SRB": {
+      "delegation_size": 114,
+      "delegation_num_sports": 16
+    },
+    "SRI": {
+      "delegation_size": 6,
+      "delegation_num_sports": 3
+    },
+    "SSD": {
+      "delegation_size": 14,
+      "delegation_num_sports": 2
+    },
+    "STP": {
+      "delegation_size": 3,
+      "delegation_num_sports": 3
+    },
+    "SUD": {
+      "delegation_size": 4,
+      "delegation_num_sports": 3
+    },
+    "SUI": {
+      "delegation_size": 137,
+      "delegation_num_sports": 22
+    },
+    "SUR": {
+      "delegation_size": 5,
+      "delegation_num_sports": 4
+    },
+    "SVK": {
+      "delegation_size": 28,
+      "delegation_num_sports": 13
+    },
+    "SWE": {
+      "delegation_size": 125,
+      "delegation_num_sports": 21
+    },
+    "SWZ": {
+      "delegation_size": 3,
+      "delegation_num_sports": 2
+    },
+    "SYR": {
+      "delegation_size": 6,
+      "delegation_num_sports": 6
+    },
+    "TAN": {
+      "delegation_size": 7,
+      "delegation_num_sports": 3
+    },
+    "TGA": {
+      "delegation_size": 4,
+      "delegation_num_sports": 3
+    },
+    "THA": {
+      "delegation_size": 52,
+      "delegation_num_sports": 18
+    },
+    "TJK": {
+      "delegation_size": 14,
+      "delegation_num_sports": 6
+    },
+    "TKM": {
+      "delegation_size": 6,
+      "delegation_num_sports": 4
+    },
+    "TLS": {
+      "delegation_size": 4,
+      "delegation_num_sports": 3
+    },
+    "TOG": {
+      "delegation_size": 5,
+      "delegation_num_sports": 4
+    },
+    "TPE": {
+      "delegation_size": 60,
+      "delegation_num_sports": 17
+    },
+    "TTO": {
+      "delegation_size": 17,
+      "delegation_num_sports": 3
+    },
+    "TUN": {
+      "delegation_size": 26,
+      "delegation_num_sports": 15
+    },
+    "TUR": {
+      "delegation_size": 101,
+      "delegation_num_sports": 19
+    },
+    "TUV": {
+      "delegation_size": 2,
+      "delegation_num_sports": 1
+    },
+    "UAE": {
+      "delegation_size": 13,
+      "delegation_num_sports": 5
+    },
+    "UGA": {
+      "delegation_size": 25,
+      "delegation_num_sports": 4
+    },
+    "UKR": {
+      "delegation_size": 141,
+      "delegation_num_sports": 25
+    },
+    "URU": {
+      "delegation_size": 27,
+      "delegation_num_sports": 9
+    },
+    "USA": {
+      "delegation_size": 619,
+      "delegation_num_sports": 44
+    },
+    "UZB": {
+      "delegation_size": 88,
+      "delegation_num_sports": 17
+    },
+    "VAN": {
+      "delegation_size": 6,
+      "delegation_num_sports": 5
+    },
+    "VEN": {
+      "delegation_size": 31,
+      "delegation_num_sports": 10
+    },
+    "VIE": {
+      "delegation_size": 16,
+      "delegation_num_sports": 11
+    },
+    "VIN": {
+      "delegation_size": 4,
+      "delegation_num_sports": 2
+    },
+    "YEM": {
+      "delegation_size": 4,
+      "delegation_num_sports": 4
+    },
+    "ZAM": {
+      "delegation_size": 31,
+      "delegation_num_sports": 5
+    },
+    "ZIM": {
+      "delegation_size": 7,
+      "delegation_num_sports": 3
+    }
+  },
+  "test_metrics": {
+    "precision": 0.6796116504854369,
+    "recall": 0.6818181818181818,
+    "f1": 0.6807131280388979,
+    "pr_auc": 0.7602343087046658,
+    "roc_auc": 0.8926265970967957,
+    "log_loss": 0.37136359694385507,
+    "accuracy": 0.8818236352729454,
+    "threshold": 0.458796417068251,
+    "confusion_matrix": {
+      "tn": 1260,
+      "fp": 99,
+      "fn": 98,
+      "tp": 210
+    },
+    "support_positive": 308,
+    "support_total": 1667
+  },
+  "test_metrics_at_0_5": {
+    "precision": 0.7318840579710145,
+    "recall": 0.6558441558441559,
+    "f1": 0.6917808219178082,
+    "pr_auc": 0.7602343087046658,
+    "roc_auc": 0.8926265970967957,
+    "log_loss": 0.37136359694385507,
+    "accuracy": 0.8920215956808638,
+    "threshold": 0.5,
+    "confusion_matrix": {
+      "tn": 1285,
+      "fp": 74,
+      "fn": 106,
+      "tp": 202
+    },
+    "support_positive": 308,
+    "support_total": 1667
+  },
+  "positive_rate": 0.18482857914154593,
+  "n_athletes": 11113,
+  "reference_bin_edges": [
+    0.10594061501087401,
+    0.14599377036407918,
+    0.18654540963492353,
+    0.22401068551935674,
+    0.2642734580833414,
+    0.3069300881741041,
+    0.3574973039646555,
+    0.4596442993011881,
+    0.7030320803052195
+  ],
+  "reference_bin_proportions": [
+    0.09993648105017996,
+    0.10004234596654668,
+    0.10004234596654668,
+    0.09993648105017996,
+    0.10004234596654668,
+    0.09993648105017996,
+    0.10004234596654668,
+    0.09993648105017996,
+    0.10004234596654668,
+    0.10004234596654668
+  ],
+  "reference_mean_prob": 0.32276011191785403,
+  "reference_std_prob": 0.21795170754256418,
+  "reference_positive_rate": 0.17848824899428328
+}

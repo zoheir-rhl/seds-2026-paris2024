@@ -1,0 +1,24 @@
+program: train.py
+method: random
+metric:
+  name: val_pr_auc
+  goal: maximize
+parameters:
+  model_type:
+    values: [logistic, random_forest, hist_gradient_boosting]
+  C:
+    values: [0.01, 0.05, 0.1, 0.5, 1.0, 5.0]
+  rf_max_depth:
+    values: [-1, 8, 16, 24]
+  rf_n_estimators:
+    values: [200, 400]
+  rf_min_samples_leaf:
+    values: [1, 3, 5, 10]
+  hgb_learning_rate:
+    values: [0.03, 0.05, 0.08, 0.12, 0.2]
+  hgb_max_iter:
+    values: [100, 200, 300]
+  hgb_max_leaf_nodes:
+    values: [15, 31, 63]
+  hgb_l2_regularization:
+    values: [0.0, 0.1, 0.5, 1.0]

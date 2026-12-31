@@ -1,0 +1,127 @@
+1
+00:00:00,000 --> 00:00:04,315
+This is our Paris twenty twenty-four Olympic Games analytics and machine learning
+
+2
+00:00:04,315 --> 00:00:08,363
+project. The dashboard covers eleven thousand one hundred thirteen athletes,
+
+3
+00:00:08,363 --> 00:00:12,358
+forty-five sports, and two hundred six delegations. Missing data is handled
+
+4
+00:00:12,358 --> 00:00:16,673
+honestly: athletes without photos get an initials avatar, weight is too sparse to
+
+5
+00:00:16,673 --> 00:00:20,029
+use, and venue coordinates come from documented public sources.
+
+6
+00:00:20,935 --> 00:00:25,153
+The second tab explores global and continental patterns. A world choropleth shows
+
+7
+00:00:25,153 --> 00:00:29,424
+medals by country, a sunburst breaks medals down from continent to country, sport,
+
+8
+00:00:29,424 --> 00:00:33,382
+and medal type, and grouped bars compare the leading nations and continents.
+
+9
+00:00:34,285 --> 00:00:38,864
+The athlete tab lets us inspect individual profiles. We can search for a swimmer
+
+10
+00:00:38,864 --> 00:00:43,501
+like Leon Marchand and see age, height, coach, disciplines, and medals. Since the
+
+11
+00:00:43,501 --> 00:00:47,794
+dataset contains no photos, the avatar explicitly says photo unavailable in
+
+12
+00:00:47,794 --> 00:00:50,942
+dataset. Age distributions react to the global filters.
+
+13
+00:00:51,845 --> 00:00:56,090
+The competition tab shows the schedule as a timeline and maps every Paris venue.
+
+14
+00:00:56,090 --> 00:01:00,175
+Venue coordinates are not in the original dataset, so they were geocoded with
+
+15
+00:01:00,175 --> 00:01:04,950
+OpenStreetMap and Wikipedia, and the source is documented in the interface and repository.
+
+16
+00:01:05,856 --> 00:01:10,031
+The machine learning tab predicts the probability of winning a medal using only
+
+17
+00:01:10,031 --> 00:01:14,153
+information known before competition: gender, country, sport, age, height, and
+
+18
+00:01:14,153 --> 00:01:18,381
+delegation size. The final tuned random forest reaches a P R A U C of zero point
+
+19
+00:01:18,381 --> 00:01:22,662
+seven six zero and an F one of zero point six eight one, compared to a zero point
+
+20
+00:01:22,662 --> 00:01:26,731
+one eight five baseline. The prediction card gives the probability, the tuned
+
+21
+00:01:26,731 --> 00:01:30,642
+threshold, and an explanation chart comparing each feature to the training
+
+22
+00:01:30,642 --> 00:01:34,711
+baseline. Every prediction is logged with latency and feedback to Weights and
+
+23
+00:01:34,711 --> 00:01:38,780
+Biases and to a local back-up, and the monitoring panel tracks the population
+
+24
+00:01:38,780 --> 00:01:40,154
+stability index for drift.
+
+25
+00:01:41,063 --> 00:01:45,665
+Global filters update every tab at once. Selecting the United States restricts the
+
+26
+00:01:45,665 --> 00:01:49,818
+roster to six hundred nineteen athletes, and switching to gold medals only
+
+27
+00:01:49,818 --> 00:01:53,803
+recomputes the KPIs, the medal distribution, and the top ten standings.
+
+28
+00:01:58,754 --> 00:02:02,693
+Training is fully tracked in Weights and Biases: three baseline models were
+
+29
+00:02:02,693 --> 00:02:06,894
+compared, a six trial sweep selected the random forest, and learning curves, the
+
+30
+00:02:06,894 --> 00:02:11,200
+dataset artifact, and the final model artifact are logged. The model is registered
+
+31
+00:02:11,200 --> 00:02:15,402
+in the Paris twenty twenty-four registry, and the application is ready to deploy
+
+32
+00:02:15,402 --> 00:02:19,918
+on Hugging Face Spaces with environment variables for secrets. Thank you for watching.

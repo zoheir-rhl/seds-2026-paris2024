@@ -1,0 +1,22 @@
+{
+  "wandb_mode": "online",
+  "project": "seds-2026-paris2024",
+  "entity": "zoheir-cole-sup-rieure-en-informatique-sidi-bel-abbes",
+  "run_id": "mz3xxvac",
+  "run_url": "https://forge.coreweave.com/wandb/zoheir-cole-sup-rieure-en-informatique-sidi-bel-abbes/seds-2026-paris2024/runs/mz3xxvac",
+  "dataset_artifact": "paris2024-olympic-dataset:latest",
+  "model_artifact": "paris2024-medal-predictor:latest",
+  "model_registry_link": "zoheir-cole-sup-rieure-en-informatique-sidi-bel-abbes-org/wandb-registry-paris2024/paris2024-medal-predictor",
+  "dataset_registry_link": "zoheir-cole-sup-rieure-en-informatique-sidi-bel-abbes-org/wandb-registry-paris2024/paris2024-olympic-dataset",
+  "model_registry_error": null,
+  "dataset_registry_error": null,
+  "registry_name": "paris2024",
+  "registry_url": "https://forge.coreweave.com/wandb/zoheir-cole-sup-rieure-en-informatique-sidi-bel-abbes-org/registry/paris2024",
+  "dataset_registry_collection": "paris2024-olympic-dataset",
+  "dataset_artifact_version": "v0",
+  "dataset_registry_linked_artifact": "zoheir-cole-sup-rieure-en-informatique-sidi-bel-abbes-org/wandb-registry-paris2024/paris2024-olympic-dataset:v0",
+  "model_registry_collection": "paris2024-medal-predictor",
+  "model_artifact_version": "v0",
+  "model_registry_linked_artifact": "zoheir-cole-sup-rieure-en-informatique-sidi-bel-abbes-org/wandb-registry-paris2024/paris2024-medal-predictor:v0",
+  "registry_org_entity": "zoheir-cole-sup-rieure-en-informatique-sidi-bel-abbes-org"
+}
