@@ -222,12 +222,13 @@ Or manually create a Gradio Space and push the contents of `hf_space_build/` (ge
 
 ### Render (free web service)
 
-The repository includes `render.yaml` (Blueprint). It defines a free Python web service (`512 MB` RAM) that runs `python app.py`, listens on Render's `$PORT` (handled in `app.py`), uses `/` as health check and sets `WANDB_MODE=disabled` (monitoring still logs locally to `model/inference_log.jsonl`).
+The repository includes `render.yaml` (Blueprint). It defines a free Python web service (`512 MB` RAM) that runs `python app.py`, listens on Render's `$PORT` (handled in `app.py`), uses `/robots.txt` as health check and sets `WANDB_MODE=disabled` (monitoring still logs locally to `model/inference_log.jsonl`).
 
-Two Render-specific fixes are included:
+Three Render-specific fixes are included:
 
 - **Startup probe:** on Render/PaaS (`RENDER` or `PORT` set) `app.py` skips Gradio's localhost reachability probe, which could hang/fail on container networking; locally it probes `127.0.0.1` instead of `localhost` (IPv6 `::1` issue).
 - **Memory:** the initial deployment exceeded Render's 512 MB limit when loading the full scikit-learn Random Forest pipeline (~345 MB RSS before the server even started, then OOM under load). `app.py` now loads `model/model_compact.joblib` (exported by `train.py` / `compact_model.py`, validated to reproduce `model.joblib` probabilities to ~1e-15) and disables Gradio SSR (`ssr_mode=False`). Measured locally in Render-like mode: **229 MB RSS at startup, ~257 MB after full dashboard load + ML prediction**, i.e. half the free-tier limit. `model/model.joblib` remains the training artifact and automatic fallback.
+- **Health check timeout:** Render's health check times out after 5 s. Gradio 6 serves `/` as a ~3 MB HTML page (≈1.2 s even on a fast local CPU, >5 s on Render's free CPU), which caused `HTTP health check failed (timed out after 5 seconds)`. The health check path is now `/robots.txt`, a 24-byte static 200 response served by Gradio in ~2 ms.
 
 1. Create an account on <https://render.com> and sign in with GitHub (`zoheir-rhl`).
 2. **New → Blueprint** → select `zoheir-rhl/seds-2026-paris2024` → **Apply**.
@@ -263,5 +264,5 @@ Two Render-specific fixes are included:
 
 - **W&B online:** done and verified — project, sweep, artifacts, registry links and a live monitoring run.
 - **Hugging Face Spaces upload:** attempted with the team account `zoheir31` and the prepared `hf_space_build/` folder. The Hugging Face API returned **402 Payment Required**: Gradio and Docker Spaces on `cpu-basic` now require a Hugging Face PRO subscription (only Static Spaces remain free). The Space was therefore not created; `deploy_hf.py` is ready to publish it as soon as the account has PRO or another hosting option is chosen.
-- **Render deployment:** `render.yaml` is deployed from the GitHub Blueprint. The first attempt failed on Render's startup localhost probe (fixed) and then on the 512 MB memory limit (fixed with the compact serving model + SSR off). Local Render-like run: startup + full dashboard load + prediction use ~257 MB RSS. A new deploy of the latest `main` commit is needed after these fixes.
+- **Render deployment:** `render.yaml` is deployed from the GitHub Blueprint. Successive attempts failed on Render's startup localhost probe (fixed), the 512 MB memory limit (fixed with the compact serving model + SSR off) and the 5-second HTTP health check timing out on Gradio's ~3 MB `/` page (fixed by probing `/robots.txt`). Local Render-like run: startup + full dashboard load + prediction use ~257 MB RSS. A new deploy of the latest `main` commit is needed to pick up the health-check fix.
 - **Temporary public demo URL:** `GRADIO_SHARE=1 python app.py` prints a `*.gradio.live` URL valid for up to one week (best effort). It is not a permanent link.
