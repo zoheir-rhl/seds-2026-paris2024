@@ -9,6 +9,9 @@ End-to-end project for the SEDS 2026 team assignment:
 
 The interface and code are in English. All missing information in the dataset is explicitly labelled rather than invented.
 
+- **GitHub repository:** <https://github.com/zoheir-rhl/seds-2026-paris2024>
+- **Demo video:** [`demo/paris2024_demo.mp4`](demo/paris2024_demo.mp4) (2:21, English voiceover + subtitles)
+
 ---
 
 ## 1. Dataset
@@ -239,5 +242,5 @@ Or manually create a Gradio Space and push the contents of `hf_space_build/` (ge
 ## 10. Status of online actions
 
 - **W&B online:** done and verified — project, sweep, artifacts, registry links and a live monitoring run.
-- **Hugging Face Spaces upload:** not executed here because no Hugging Face write token is configured in this environment. Run `HF_TOKEN=... HF_SPACE_ID=... python deploy_hf.py` to publish the prepared `hf_space_build/` folder; see section 7.
+- **Hugging Face Spaces upload:** attempted with the team account `zoheir31` and the prepared `hf_space_build/` folder. The Hugging Face API returned **402 Payment Required**: Gradio and Docker Spaces on `cpu-basic` now require a Hugging Face PRO subscription (only Static Spaces remain free). The Space was therefore not created; `deploy_hf.py` is ready to publish it as soon as the account has PRO or another hosting option is chosen.
 - **Temporary public demo URL:** `GRADIO_SHARE=1 python app.py` prints a `*.gradio.live` URL valid for up to one week (best effort). It is not a permanent link.
