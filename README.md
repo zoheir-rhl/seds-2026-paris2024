@@ -68,6 +68,11 @@ Place the CSV files in `data/`. Main files used:
 │   ├── paris2024_demo.mp4  # Recorded 2:21 demo (English voiceover + burned subtitles)
 │   ├── paris2024_demo.srt  # Sidecar subtitle file
 │   └── record_demo.py      # Script that rebuilds the demo video with Playwright + ffmpeg
+├── presentation/
+│   ├── SEDS_2026_Paris2024_Slides.pptx  # 16-slide presentation with speaker notes (English)
+│   ├── SEDS_2026_Paris2024_Slides.pdf   # PDF export
+│   ├── build_slides.py     # Rebuilds the deck from project screenshots/metrics
+│   └── assets/             # App screenshots used in the slides
 ├── .gitignore
 ├── data/                   # Kaggle CSVs + documented reference CSVs
 └── model/
@@ -266,6 +271,13 @@ Render-specific fixes included:
   python demo/record_demo.py
   ```
   Requires Playwright (`playwright install ffmpeg`) and Chrome at `/usr/bin/google-chrome` (override with `CHROME_PATH`).
+
+### Presentation slides
+
+- Deck: `presentation/SEDS_2026_Paris2024_Slides.pptx` (16 slides, English, speaker notes on every slide) and `presentation/SEDS_2026_Paris2024_Slides.pdf`.
+- Covers: dataset & missing-data handling, architecture, the 5 app tabs (with real screenshots), ML task and results, W&B MLOps/sweep/registry, live monitoring & drift, Render deployment, limitations, links.
+- Replace the `[Name 1] … [Name 4]` placeholders on the title and closing slides with the team members, then present using `DEMO_SCRIPT.md` as a run-through.
+- Rebuild with `.venv/bin/python presentation/build_slides.py` (requires `python-pptx`) and export PDF with LibreOffice.
 
 ## 10. Status of online actions
 
