@@ -9,8 +9,12 @@ End-to-end project for the SEDS 2026 team assignment:
 
 The interface and code are in English. All missing information in the dataset is explicitly labelled rather than invented.
 
+### Submission deliverables
+
 - **GitHub repository:** <https://github.com/zoheir-rhl/seds-2026-paris2024>
-- **Demo video:** [`demo/paris2024_demo.mp4`](demo/paris2024_demo.mp4) (2:20, silent screen recording, no subtitles)
+- **Live Gradio app:** <https://paris2024-olympics-ml.onrender.com> (opens `/app/`; free instance may take ~60–80 s to wake up)
+- **Public W&B project:** <https://forge.coreweave.com/wandb/zoheir-cole-sup-rieure-en-informatique-sidi-bel-abbes/seds-2026-paris2024> (runs, sweep, loss curves, artifacts and live monitoring)
+- **Demo video:** [`demo/paris2024_demo.mp4`](demo/paris2024_demo.mp4) (2:33, English voiceover, walks through the app tabs, ML UI and the live public W&B dashboard; silent alternative: [`demo/paris2024_demo_silent.mp4`](demo/paris2024_demo_silent.mp4), 2:20)
 
 ---
 
@@ -65,8 +69,9 @@ Place the CSV files in `data/`. Main files used:
 ├── CHECKLIST.md            # Requirement checklist
 ├── DEMO_SCRIPT.md          # Demo video script (5–7 min live presentation)
 ├── demo/
-│   ├── paris2024_demo.mp4  # Recorded 2:20 demo (silent, no subtitles)
-│   └── record_demo.py      # Script that rebuilds the demo video with Playwright + ffmpeg
+│   ├── paris2024_demo.mp4         # Recorded 2:33 narrated demo (voiceover + live W&B dashboard)
+│   ├── paris2024_demo_silent.mp4  # Silent 2:20 alternative (no audio, no subtitles)
+│   └── record_demo.py             # Script that rebuilds the app walkthrough with Playwright + ffmpeg
 ├── presentation/
 │   ├── SEDS_2026_Paris2024_Slides.pptx  # 16-slide presentation with speaker notes (English)
 │   ├── SEDS_2026_Paris2024_Slides.pdf   # PDF export
@@ -158,11 +163,14 @@ export WANDB_ENTITY="your-entity"   # optional
 - In online mode, `python train.py --sweep` uses a real W&B Sweep (`wandb.sweep` + `wandb.agent`) with the search space from `sweep.yaml`; offline mode performs the same random search locally over the `sweep.yaml` space, logging every trial as an offline W&B run.
 - Runs log config, validation/test metrics, confusion matrix, comparison table and loss-curve plots.
 - The final run logs the **dataset artifact** (`paris2024-olympic-dataset`) and **model artifact** (`paris2024-medal-predictor`), creates/reuses the W&B Registry `paris2024`, and links both artifacts into the registry collections (`paris2024-olympic-dataset`, `paris2024-medal-predictor`).
-- Online project used for this submission:
-  - Project: <https://forge.coreweave.com/wandb/zoheir-cole-sup-rieure-en-informatique-sidi-bel-abbes/seds-2026-paris2024>
+- Online project used for this submission (**public**, verified anonymously without login):
+  - Project (runs, charts, sweep trials, monitoring runs): <https://forge.coreweave.com/wandb/zoheir-cole-sup-rieure-en-informatique-sidi-bel-abbes/seds-2026-paris2024>
+  - Dataset artifact: <https://forge.coreweave.com/wandb/zoheir-cole-sup-rieure-en-informatique-sidi-bel-abbes/seds-2026-paris2024/artifacts/dataset/paris2024-olympic-dataset/v0>
+  - Model artifact: <https://forge.coreweave.com/wandb/zoheir-cole-sup-rieure-en-informatique-sidi-bel-abbes/seds-2026-paris2024/artifacts/model/paris2024-medal-predictor/v0>
+  - Live monitoring run example (Gradio predictions logged from Render): <https://forge.coreweave.com/wandb/zoheir-cole-sup-rieure-en-informatique-sidi-bel-abbes/seds-2026-paris2024/runs/zorn6xh3>
   - Sweep: <https://forge.coreweave.com/wandb/zoheir-cole-sup-rieure-en-informatique-sidi-bel-abbes/seds-2026-paris2024/sweeps/7jsg3kdj>
-  - Registry: <https://forge.coreweave.com/wandb/zoheir-cole-sup-rieure-en-informatique-sidi-bel-abbes-org/registry/paris2024>
-  - Final run: `mz3xxvac` — monitoring run example: `wasczobo`
+  - Registry: <https://forge.coreweave.com/wandb/zoheir-cole-sup-rieure-en-informatique-sidi-bel-abbes-org/registry/paris2024> (requires a CoreWeave/W&B login for anonymous visitors; the linked artifacts are publicly viewable via the project Artifacts tab above)
+  - Final run: `mz3xxvac` — monitoring run example: `wasczobo` / `zorn6xh3`
 - Offline runs (if any) can be synced later with `wandb sync wandb/offline-run-*`.
 
 ---
@@ -261,15 +269,15 @@ Render-specific fixes included:
 
 ## 9. Demo video
 
-- Recorded video: `demo/paris2024_demo.mp4` (2:20, 1280×720, H.264, video only — silent, no audio track and no subtitles).
-- The video shows the five app tabs, live filtering, an athlete profile with the explicit missing-photo label, ML prediction + explanation + feedback + monitoring panel, and a closing slide with the real metrics, W&B sweep/registry and artifacts read from `model/`.
-- To rebuild it (app must be running on port 7860):
+- Primary video matching the assignment brief: `demo/paris2024_demo.mp4` (2:33, 1280×720, H.264 + AAC, **English voiceover**, no burned subtitles). It walks through the app tabs, the ML prediction/explanation/monitoring UI, and the **live public W&B dashboard** (project runs and charts, dataset/model artifacts, and the monitoring run with inference metrics and summary table).
+- Silent alternative (no audio track, no subtitles): `demo/paris2024_demo_silent.mp4` (2:20).
+- To rebuild the app walkthrough (app must be running on port 7860):
   ```bash
   GRADIO_SHARE=1 python app.py &
   python demo/record_demo.py
   ```
-  The default output is silent with no subtitles. Set `DEMO_VOICE=1` to also generate an English flite voiceover, burn subtitles and write `paris2024_demo.srt` (requires ffmpeg with flite + libass).
-  Requires Playwright (`playwright install ffmpeg`) and Chrome at `/usr/bin/google-chrome` (override with `CHROME_PATH`).
+  The script's default output is silent with no subtitles. Set `DEMO_VOICE=1` to also generate an English flite voiceover, burn subtitles and write `paris2024_demo.srt` (requires ffmpeg with flite + libass).
+  Requires Playwright (`playwright install ffmpeg`) and Chrome at `/usr/bin/google-chrome` (override with `CHROME_PATH`). The published narrated video also includes real Playwright screen captures of the public W&B project/artifacts/monitoring pages.
 
 ### Presentation slides
 
@@ -280,7 +288,7 @@ Render-specific fixes included:
 
 ## 10. Status of online actions
 
-- **W&B online:** done and verified — project, sweep, artifacts, registry links and a live monitoring run.
+- **W&B online:** done and verified anonymously without login — the public project page shows the runs list and charts (25 runs), the Artifacts tab exposes the dataset/model/history artifacts, and monitoring runs show inference charts and summary metrics. Model Registry links still require a W&B/CoreWeave login for anonymous visitors.
 - **Hugging Face Spaces upload:** attempted with the team account `zoheir31` and the prepared `hf_space_build/` folder. The Hugging Face API returned **402 Payment Required**: Gradio and Docker Spaces on `cpu-basic` now require a Hugging Face PRO subscription (only Static Spaces remain free). The Space was therefore not created; `deploy_hf.py` is ready to publish it as soon as the account has PRO or another hosting option is chosen.
-- **Render deployment:** ✅ **live** at <https://paris2024-olympics-ml.onrender.com> (redirects to `/app/`). Deployed from GitHub commit `69f8544` (Blueprint, free plan) — status *Deploy succeeded* in 2m02s. `/` serves the tiny landing page (~1 KB, <1 s), `/healthz` returns `{"status":"ok"}` and the full Gradio dashboard is at `/app/`. Verified end-to-end from the public URL: page HTTP 200, Gradio API connected, `/predict_medal` returned a prediction. Earlier failed attempts were caused by Render's startup localhost probe (fixed), the 512 MB memory limit (fixed with the compact serving model + SSR off) and the 5-second health check / port scan timing out on Gradio's ~3 MB `/` page (fixed by the FastAPI wrapper). Note: the free instance spins down after ~15 min of inactivity, so the first request can take ~60–80 s to wake it up.
+- **Render deployment:** ✅ **live** at <https://paris2024-olympics-ml.onrender.com> (redirects to `/app/`). Deployed from GitHub `main` (Blueprint, free plan) — status *Deploy succeeded*. `/` serves the tiny landing page (~1 KB, <1 s), `/healthz` returns `{"status":"ok"}` and the full Gradio dashboard is at `/app/`. Verified end-to-end from the public URL: page HTTP 200, Gradio API connected, `/predict_medal` returned a prediction, and online queries are logged to the public W&B monitoring run. Earlier failed attempts were caused by Render's startup localhost probe (fixed), the 512 MB memory limit (fixed with the compact serving model + SSR off) and the 5-second health check / port scan timing out on Gradio's ~3 MB `/` page (fixed by the FastAPI wrapper). Note: the free instance spins down after ~15 min of inactivity, so the first request can take ~60–80 s to wake it up.
 - **Temporary public demo URL:** `GRADIO_SHARE=1 python app.py` prints a `*.gradio.live` URL valid for up to one week (best effort). It is not a permanent link.

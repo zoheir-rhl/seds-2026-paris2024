@@ -1,6 +1,6 @@
 # Demo video script (target: 5–7 minutes)
 
-A short silent version (2:20, no voiceover, no subtitles) is already recorded in `demo/paris2024_demo.mp4` and can be rebuilt with `demo/record_demo.py` (set `DEMO_VOICE=1` to add an English voiceover + subtitles). Use the script below for a longer live presentation or a 5–7 minute recording.
+The recorded submission video `demo/paris2024_demo.mp4` (2:33) has an English voiceover and walks through the app tabs, the ML interactive UI and the live public W&B dashboard (project runs/charts, artifacts and a monitoring run). A silent version (2:20, no audio, no subtitles) is kept as `demo/paris2024_demo_silent.mp4`. The app walkthrough can be rebuilt with `demo/record_demo.py` (set `DEMO_VOICE=1` to add an English voiceover + burned subtitles). Use the script below for a longer live presentation or a 5–7 minute recording.
 
 Record in English (interface is English). Voiceover can be French if preferred.
 Before recording, open a terminal in the project root and run:
@@ -58,8 +58,9 @@ Open `http://127.0.0.1:7860` in a browser (or the temporary share URL printed by
    - runs for comparison and 6 sweep trials (sweep `7jsg3kdj`),
    - validation PR-AUC metric,
    - learning-curve (loss) plots,
-   - dataset and model artifacts,
-   - Model Registry `paris2024` collections `paris2024-medal-predictor` and `paris2024-olympic-dataset`.
+   - dataset and model artifacts (publicly accessible in the project Artifacts tab),
+   - the live monitoring run (`zorn6xh3` / `wasczobo`) with inference metrics (queries, rolling probability, latency, PSI drift, feedback, inference log table),
+   - Model Registry `paris2024` collections `paris2024-medal-predictor` and `paris2024-olympic-dataset` (the registry page itself requires a W&B login; show the public artifacts tab if logged out).
 4. Explain imbalance handling: class weights + threshold tuned on validation; stratified 70/15/15 split; no leakage.
 5. Explain mode selection: no API key hardcoded; online credentials come from environment or local credentials, otherwise the same script runs offline with `wandb` local runs.
 
