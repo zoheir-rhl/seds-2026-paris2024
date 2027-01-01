@@ -1,12 +1,15 @@
 """Build the project demo video from the running Gradio app.
 
 Requirements: the app running at DEMO_APP_URL (default http://127.0.0.1:7860),
-Playwright with Chrome/Chromium, and ffmpeg with flite + libx264 + libass.
+Playwright with Chrome/Chromium, and ffmpeg with libx264. The default output
+is a silent screen recording with no subtitles. Set DEMO_VOICE=1 to also
+synthesize an English voiceover (ffmpeg/flite) and burn matching subtitles.
 
 The script:
-1. synthesizes an English voiceover per section with ffmpeg/flite,
-2. records the app with Playwright and splits the recording per section,
-3. burns matching English subtitles, muxes audio and concatenates the MP4.
+1. records the app with Playwright and splits the recording per section,
+2. (optional with DEMO_VOICE=1) synthesizes a voiceover, burns subtitles,
+   muxes audio and writes a sidecar SRT,
+3. concatenates the MP4 (silent, no subtitles by default).
 
 No result is invented: the W&B slide reads the real model/metrics.json and
 model/wandb_artifact_info.json produced by train.py.
@@ -30,7 +33,25 @@ BUILD = Path("/tmp/opencode/demo_build")
 APP_URL = os.getenv("DEMO_APP_URL", "http://127.0.0.1:7860")
 CHROME = os.getenv("CHROME_PATH", "/usr/bin/google-chrome")
 VOICE_RATE = 1.12
+NARRATED = os.getenv("DEMO_VOICE", "0") == "1"
 audio_len: dict[str, float] = {}
+# Section durations (seconds) used for the silent, subtitle-free video.
+SILENT_DURATIONS = {
+    "intro": 20.96,
+    "global": 13.36,
+    "athletes": 17.56,
+    "schedule": 14.04,
+    "ml": 35.21,
+    "filters": 17.69,
+    "mlops": 22.19,
+}
+
+
+def segment_target(section_id: str) -> float:
+    if not NARRATED:
+        return SILENT_DURATIONS[section_id]
+    extra = {"filters": 1.6, "mlops": 1.0}.get(section_id, 0.9)
+    return audio_len[section_id] + extra
 
 NARRATION = {
     "intro": (
@@ -221,7 +242,7 @@ def record_app_sections() -> tuple[Path, dict[str, tuple[float, float]]]:
         start = time.monotonic() - t0
         scroll(page, 320, 2600)
         scroll(page, -320, 1400)
-        end = wait_until(page, t0, start, audio_len["intro"] + 0.9)
+        end = wait_until(page, t0, start, segment_target("intro"))
         segments["intro"] = (start, end)
 
         # 2 — Global & continental analysis
@@ -232,7 +253,7 @@ def record_app_sections() -> tuple[Path, dict[str, tuple[float, float]]]:
         scroll(page, 520, 2600)
         scroll(page, 520, 2800)
         scroll(page, -1040, 1200)
-        end = wait_until(page, t0, start, audio_len["global"] + 0.9)
+        end = wait_until(page, t0, start, segment_target("global"))
         segments["global"] = (start, end)
 
         # 3 — Athlete profiles
@@ -243,7 +264,7 @@ def record_app_sections() -> tuple[Path, dict[str, tuple[float, float]]]:
         scroll(page, 330, 2700)
         scroll(page, 360, 2700)
         scroll(page, -700, 1000)
-        end = wait_until(page, t0, start, audio_len["athletes"] + 0.9)
+        end = wait_until(page, t0, start, segment_target("athletes"))
         segments["athletes"] = (start, end)
 
         # 4 — Schedule & venues
@@ -252,7 +273,7 @@ def record_app_sections() -> tuple[Path, dict[str, tuple[float, float]]]:
         start = time.monotonic() - t0
         scroll(page, 430, 2600)
         scroll(page, 470, 3000)
-        end = wait_until(page, t0, start, audio_len["schedule"] + 0.9)
+        end = wait_until(page, t0, start, segment_target("schedule"))
         segments["schedule"] = (start, end)
 
         # 5 — ML prediction, explanation, feedback, monitoring
@@ -275,7 +296,7 @@ def record_app_sections() -> tuple[Path, dict[str, tuple[float, float]]]:
         page.wait_for_timeout(2500)
         scroll(page, 520, 2500)       # monitoring panel stays visible until the end
         scroll(page, 160, 0)
-        end = wait_until(page, t0, start, max(audio_len["ml"] + 0.9, 27.0))
+        end = wait_until(page, t0, start, max(segment_target("ml"), 27.0))
         segments["ml"] = (start, end)
 
         # 6 — Global filters driving every tab
@@ -298,7 +319,7 @@ def record_app_sections() -> tuple[Path, dict[str, tuple[float, float]]]:
         except Exception:
             pass
         page.wait_for_timeout(3600)
-        end = wait_until(page, t0, start, audio_len["filters"] + 1.6)
+        end = wait_until(page, t0, start, segment_target("filters"))
         segments["filters"] = (start, end)
 
         context.close()
@@ -419,7 +440,7 @@ def record_slide(slide: Path) -> tuple[Path, tuple[float, float]]:
         page.wait_for_timeout(1800)
         video = page.video
         start = time.monotonic() - t0
-        end = wait_until(page, t0, start, audio_len["mlops"] + 1.0)
+        end = wait_until(page, t0, start, segment_target("mlops"))
         context.close()
         raw_path = Path(video.path())
         browser.close()
@@ -429,29 +450,42 @@ def record_slide(slide: Path) -> tuple[Path, tuple[float, float]]:
 
 
 def render_segment(
-    section_id: str, source: Path, start: float, end: float, audio: Path, srt: Path
+    section_id: str,
+    source: Path,
+    start: float,
+    end: float,
+    audio: Path | None,
+    srt: Path | None,
 ) -> Path:
     out = BUILD / f"seg_{section_id}.mp4"
-    style = (
-        "FontName=DejaVu Sans,FontSize=17,PrimaryColour=&H00FFFFFF,"
-        "OutlineColour=&H99000000,BorderStyle=1,Outline=2,Shadow=0,MarginV=16"
-    )
     vf = (
         "scale=1280:720:force_original_aspect_ratio=decrease,"
-        "pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=25,"
-        f"subtitles={srt}:force_style='{style}'"
+        "pad=1280:720:(ow-iw)/2:(oh-ih)/2,fps=25"
     )
-    run([
+    cmd = [
         "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
         "-ss", f"{start:.2f}", "-to", f"{end:.2f}", "-i", str(source),
-        "-i", str(audio),
-        "-filter_complex", f"[0:v]{vf}[v];[1:a]apad[a]",
-        "-map", "[v]", "-map", "[a]",
+    ]
+    if NARRATED and audio is not None and srt is not None:
+        style = (
+            "FontName=DejaVu Sans,FontSize=17,PrimaryColour=&H00FFFFFF,"
+            "OutlineColour=&H99000000,BorderStyle=1,Outline=2,Shadow=0,MarginV=16"
+        )
+        cmd += [
+            "-i", str(audio),
+            "-filter_complex",
+            f"[0:v]{vf},subtitles={srt}:force_style='{style}'[v];[1:a]apad[a]",
+            "-map", "[v]", "-map", "[a]",
+            "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2",
+        ]
+    else:
+        cmd += ["-vf", vf, "-an"]
+    cmd += [
         "-c:v", "libx264", "-preset", "medium", "-crf", "23", "-pix_fmt", "yuv420p",
-        "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2",
         "-t", f"{end - start:.2f}",
         str(out),
-    ])
+    ]
+    run(cmd)
     return out
 
 
@@ -463,13 +497,16 @@ def main() -> None:
     audio_len.clear()
     audios: dict[str, Path] = {}
     srts: dict[str, Path] = {}
-    for sid, text in NARRATION.items():
-        wav = make_audio(sid, text)
-        dur = audio_duration(wav)
-        audio_len[sid] = dur
-        audios[sid] = wav
-        srts[sid] = write_srt(sid, text, dur)
-        print(f"[audio] {sid}: {dur:.1f}s")
+    if NARRATED:
+        for sid, text in NARRATION.items():
+            wav = make_audio(sid, text)
+            dur = audio_duration(wav)
+            audio_len[sid] = dur
+            audios[sid] = wav
+            srts[sid] = write_srt(sid, text, dur)
+            print(f"[audio] {sid}: {dur:.1f}s")
+    else:
+        print("[audio] silent video (no voiceover, no subtitles); set DEMO_VOICE=1 to narrate")
 
     print("[record] app sections...")
     main_webm, app_segments = record_app_sections()
@@ -482,12 +519,18 @@ def main() -> None:
     lines: list[str] = []
     for sid in ["intro", "global", "athletes", "schedule", "ml", "filters"]:
         start, end = app_segments[sid]
-        print(f"[render] {sid}: {start:.1f} -> {end:.1f} ({end - start:.1f}s video, {audio_len[sid]:.1f}s audio)")
-        seg = render_segment(sid, main_webm, start, end, audios[sid], srts[sid])
+        audio_txt = f"{audio_len[sid]:.1f}s audio" if NARRATED else "silent"
+        print(f"[render] {sid}: {start:.1f} -> {end:.1f} ({end - start:.1f}s video, {audio_txt})")
+        seg = render_segment(
+            sid, main_webm, start, end, audios.get(sid), srts.get(sid)
+        )
         lines.append(f"file '{seg}'")
     start, end = slide_segment
-    print(f"[render] mlops: {start:.1f} -> {end:.1f} ({end - start:.1f}s video, {audio_len['mlops']:.1f}s audio)")
-    seg = render_segment("mlops", slide_webm, start, end, audios["mlops"], srts["mlops"])
+    audio_txt = f"{audio_len['mlops']:.1f}s audio" if NARRATED else "silent"
+    print(f"[render] mlops: {start:.1f} -> {end:.1f} ({end - start:.1f}s video, {audio_txt})")
+    seg = render_segment(
+        "mlops", slide_webm, start, end, audios.get("mlops"), srts.get("mlops")
+    )
     lines.append(f"file '{seg}'")
     concat_list.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -496,32 +539,36 @@ def main() -> None:
     run([
         "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
         "-f", "concat", "-safe", "0", "-i", str(concat_list),
-        "-c", "copy", "-movflags", "+faststart", str(final),
+        "-c", "copy", "-an", "-movflags", "+faststart", str(final),
     ])
-    # combined subtitle file for players
-    all_srt: list[str] = []
-    offset_ms = 0.0
-    idx = 1
-    for sid in ["intro", "global", "athletes", "schedule", "ml", "filters", "mlops"]:
-        seg_len = (
-            app_segments[sid][1] - app_segments[sid][0]
-            if sid in app_segments
-            else slide_segment[1] - slide_segment[0]
-        )
-        offset_s = offset_ms / 1000.0
-        lines_c = split_captions(NARRATION[sid])
-        weights = [max(len(line), 1) for line in lines_c]
-        total = sum(weights)
-        t = offset_s
-        for line, weight in zip(lines_c, weights):
-            span = audio_len[sid] * weight / total
-            all_srt.append(
-                f"{idx}\n{srt_timestamp(t)} --> {srt_timestamp(t + span)}\n{html.unescape(line)}\n"
+    srt_file = OUT_DIR / "paris2024_demo.srt"
+    if NARRATED:
+        # combined subtitle file for players
+        all_srt: list[str] = []
+        offset_ms = 0.0
+        idx = 1
+        for sid in ["intro", "global", "athletes", "schedule", "ml", "filters", "mlops"]:
+            seg_len = (
+                app_segments[sid][1] - app_segments[sid][0]
+                if sid in app_segments
+                else slide_segment[1] - slide_segment[0]
             )
-            idx += 1
-            t += span
-        offset_ms += seg_len * 1000.0
-    (OUT_DIR / "paris2024_demo.srt").write_text("\n".join(all_srt), encoding="utf-8")
+            offset_s = offset_ms / 1000.0
+            lines_c = split_captions(NARRATION[sid])
+            weights = [max(len(line), 1) for line in lines_c]
+            total = sum(weights)
+            t = offset_s
+            for line, weight in zip(lines_c, weights):
+                span = audio_len[sid] * weight / total
+                all_srt.append(
+                    f"{idx}\n{srt_timestamp(t)} --> {srt_timestamp(t + span)}\n{html.unescape(line)}\n"
+                )
+                idx += 1
+                t += span
+            offset_ms += seg_len * 1000.0
+        srt_file.write_text("\n".join(all_srt), encoding="utf-8")
+    elif srt_file.exists():
+        srt_file.unlink()
     print(f"[done] {final} ({audio_duration(final):.1f}s)")
     run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
          "stream=width,height,codec_name", "-of", "csv=p=0", str(final)])

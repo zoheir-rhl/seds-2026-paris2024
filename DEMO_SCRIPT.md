@@ -1,6 +1,6 @@
 # Demo video script (target: 5–7 minutes)
 
-A short narrated version (2:21, English voiceover + burned subtitles) is already recorded in `demo/paris2024_demo.mp4` and can be rebuilt with `demo/record_demo.py`. Use the script below for a longer live presentation or a 5–7 minute recording.
+A short silent version (2:20, no voiceover, no subtitles) is already recorded in `demo/paris2024_demo.mp4` and can be rebuilt with `demo/record_demo.py` (set `DEMO_VOICE=1` to add an English voiceover + subtitles). Use the script below for a longer live presentation or a 5–7 minute recording.
 
 Record in English (interface is English). Voiceover can be French if preferred.
 Before recording, open a terminal in the project root and run:

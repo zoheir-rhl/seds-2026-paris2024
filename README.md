@@ -10,7 +10,7 @@ End-to-end project for the SEDS 2026 team assignment:
 The interface and code are in English. All missing information in the dataset is explicitly labelled rather than invented.
 
 - **GitHub repository:** <https://github.com/zoheir-rhl/seds-2026-paris2024>
-- **Demo video:** [`demo/paris2024_demo.mp4`](demo/paris2024_demo.mp4) (2:21, English voiceover + subtitles)
+- **Demo video:** [`demo/paris2024_demo.mp4`](demo/paris2024_demo.mp4) (2:20, silent screen recording, no subtitles)
 
 ---
 
@@ -65,8 +65,7 @@ Place the CSV files in `data/`. Main files used:
 ├── CHECKLIST.md            # Requirement checklist
 ├── DEMO_SCRIPT.md          # Demo video script (5–7 min live presentation)
 ├── demo/
-│   ├── paris2024_demo.mp4  # Recorded 2:21 demo (English voiceover + burned subtitles)
-│   ├── paris2024_demo.srt  # Sidecar subtitle file
+│   ├── paris2024_demo.mp4  # Recorded 2:20 demo (silent, no subtitles)
 │   └── record_demo.py      # Script that rebuilds the demo video with Playwright + ffmpeg
 ├── presentation/
 │   ├── SEDS_2026_Paris2024_Slides.pptx  # 16-slide presentation with speaker notes (English)
@@ -262,14 +261,14 @@ Render-specific fixes included:
 
 ## 9. Demo video
 
-- Recorded video: `demo/paris2024_demo.mp4` (2:21, 1280×720, H.264 + AAC, English voiceover and burned English subtitles).
-- Subtitles: `demo/paris2024_demo.srt`.
+- Recorded video: `demo/paris2024_demo.mp4` (2:20, 1280×720, H.264, video only — silent, no audio track and no subtitles).
 - The video shows the five app tabs, live filtering, an athlete profile with the explicit missing-photo label, ML prediction + explanation + feedback + monitoring panel, and a closing slide with the real metrics, W&B sweep/registry and artifacts read from `model/`.
 - To rebuild it (app must be running on port 7860):
   ```bash
   GRADIO_SHARE=1 python app.py &
   python demo/record_demo.py
   ```
+  The default output is silent with no subtitles. Set `DEMO_VOICE=1` to also generate an English flite voiceover, burn subtitles and write `paris2024_demo.srt` (requires ffmpeg with flite + libass).
   Requires Playwright (`playwright install ffmpeg`) and Chrome at `/usr/bin/google-chrome` (override with `CHROME_PATH`).
 
 ### Presentation slides

@@ -576,7 +576,7 @@ def build():
         ("Live app", "https://paris2024-olympics-ml.onrender.com"),
         ("W&B project", "forge.coreweave.com/wandb/zoheir-cole-sup-rieure-en-informatique-sidi-bel-abbes/seds-2026-paris2024"),
         ("W&B registry", "forge.coreweave.com/wandb/zoheir-cole-sup-rieure-en-informatique-sidi-bel-abbes-org/registry/paris2024"),
-        ("Demo video", "demo/paris2024_demo.mp4 (2:21, English voiceover + subtitles)"),
+        ("Demo video", "demo/paris2024_demo.mp4 (2:20, silent screen recording, no subtitles)"),
     ]
     y = 3.2
     for k, v in items:
