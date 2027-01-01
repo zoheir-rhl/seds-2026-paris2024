@@ -29,5 +29,13 @@ services:
         value: "false"
       - key: GRADIO_ANALYTICS_ENABLED
         value: "False"
+      # Online W&B monitoring: non-secret settings live here; add
+      # WANDB_API_KEY as a secret environment variable in the Render dashboard.
       - key: WANDB_MODE
-        value: disabled
+        value: online
+      - key: WANDB_PROJECT
+        value: seds-2026-paris2024
+      - key: WANDB_ENTITY
+        value: zoheir-cole-sup-rieure-en-informatique-sidi-bel-abbes
+      - key: WANDB_BASE_URL
+        value: https://api.forge.coreweave.com

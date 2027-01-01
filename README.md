@@ -222,7 +222,7 @@ Or manually create a Gradio Space and push the contents of `hf_space_build/` (ge
 
 ### Render (free web service)
 
-The repository includes `render.yaml` (Blueprint). It defines a free Python web service (`512 MB` RAM) that runs `python app.py`, listens on Render's `$PORT` (handled in `app.py`), uses `/healthz` as health check and sets `WANDB_MODE=disabled` (monitoring still logs locally to `model/inference_log.jsonl`).
+The repository includes `render.yaml` (Blueprint). It defines a free Python web service (`512 MB` RAM) that runs `python app.py`, listens on Render's `$PORT` (handled in `app.py`), uses `/healthz` as health check, and configures online W&B monitoring (`WANDB_MODE=online`, `WANDB_PROJECT`, `WANDB_ENTITY`, `WANDB_BASE_URL`). The secret `WANDB_API_KEY` is added only in the Render dashboard's Environment settings (never committed); if the key is missing, monitoring still logs locally to `model/inference_log.jsonl`.
 
 `app.py` serves the app through a small **FastAPI wrapper**:
 
@@ -241,7 +241,7 @@ Render-specific fixes included:
 2. **New → Blueprint** → select `zoheir-rhl/seds-2026-paris2024` → **Apply**.
 3. Render installs `requirements.txt` and starts `python app.py`; the live public URL of this project is <https://paris2024-olympics-ml.onrender.com> (the dashboard is served at `/app/`; `/` redirects there automatically).
 4. Free tier notes: the service sleeps after ~15 min of inactivity (first request after sleep can take ~60–80 s to wake up) and the filesystem is ephemeral, so the local monitoring log resets on redeploy/restart.
-5. To enable online W&B monitoring on Render, replace `WANDB_MODE=disabled` with `WANDB_MODE=online` and add `WANDB_API_KEY`, `WANDB_PROJECT`, `WANDB_ENTITY` (plus `WANDB_BASE_URL` if using the Forge server) in the service's Environment settings; otherwise leave it disabled and the app falls back to the local JSONL log.
+5. Online W&B monitoring on Render is configured in `render.yaml` (`WANDB_MODE=online`, `WANDB_PROJECT=seds-2026-paris2024`, `WANDB_ENTITY=zoheir-cole-sup-rieure-en-informatique-sidi-bel-abbes`, `WANDB_BASE_URL=https://api.forge.coreweave.com`). Add **`WANDB_API_KEY`** as a secret environment variable in the Render service's **Environment** settings so the deployed app can log predictions and feedback to W&B; without the key it falls back to the local JSONL log.
 
 ---
 
