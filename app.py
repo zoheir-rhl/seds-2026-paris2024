@@ -142,10 +142,19 @@ def load_model():
         try:
             from compact_model import load_compact_model
 
-            return load_compact_model(compact_path), metadata
-        except Exception:
-            pass
+            model = load_compact_model(compact_path)
+            print(
+                f"[model] loaded compact serving model ({compact_path.name})",
+                flush=True,
+            )
+            return model, metadata
+        except Exception as exc:
+            print(
+                f"[warn] compact model load failed ({exc}); falling back to full pipeline",
+                flush=True,
+            )
     model = joblib.load(model_path)
+    print(f"[model] loaded full sklearn pipeline ({model_path.name})", flush=True)
     return model, metadata
 
 
@@ -1042,17 +1051,99 @@ with gr.Blocks(title="Paris 2024 Olympics — Analytics & ML") as demo:
     )
 
 
+_LANDING_HTML = """<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paris 2024 Olympics — Analytics &amp; ML</title>
+  <meta http-equiv="refresh" content="0; url=/app/">
+  <script>window.location.replace("/app/");</script>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0;
+           min-height: 100vh; display: flex; align-items: center; justify-content: center;
+           background: #f4f7fb; color: #16233a; }
+    .card { background: #fff; border: 1px solid #dde4ee; border-radius: 14px;
+            padding: 28px 34px; box-shadow: 0 8px 24px rgba(20, 40, 80, .08); text-align: center; }
+    a { color: #1f3b73; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1 style="margin:0 0 8px 0;font-size:20px">Paris 2024 Olympics — Analytics &amp; ML</h1>
+    <p style="margin:0 0 12px 0;color:#5b6777">Opening the dashboard…</p>
+    <a href="/app/">Open the dashboard</a>
+  </div>
+</body>
+</html>
+"""
+
+
+def build_server_app():
+    """FastAPI wrapper: tiny root/health endpoints + Gradio mounted at /app.
+
+    Gradio's own index page is ~3 MB and takes ~0.8 s even on a fast local CPU,
+    which exceeds Render's 5-second health-check / port-detection timeout on
+    its free 0.1-CPU instance. Serving a tiny landing page on "/" and a tiny
+    JSON probe on "/healthz" makes Render's checks instant while the full
+    Gradio app stays available at /app/.
+    """
+    from fastapi import FastAPI, Response
+    from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
+
+    fastapi_app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+
+    @fastapi_app.get("/healthz", include_in_schema=False)
+    def healthz():
+        return JSONResponse({"status": "ok"})
+
+    @fastapi_app.get("/robots.txt", include_in_schema=False)
+    def robots():
+        return PlainTextResponse("User-agent: *\nAllow: /\n")
+
+    @fastapi_app.get("/favicon.ico", include_in_schema=False)
+    def favicon():
+        return Response(status_code=204)
+
+    @fastapi_app.get("/", include_in_schema=False)
+    def landing():
+        return HTMLResponse(_LANDING_HTML)
+
+    return gr.mount_gradio_app(
+        fastapi_app,
+        demo,
+        path="/app",
+        css=CSS,
+        show_error=True,
+        # Single Python process (no Node SSR worker) to save memory.
+        ssr_mode=False,
+    )
+
+
 if __name__ == "__main__":
     share = os.getenv("GRADIO_SHARE", "false").lower() in {"1", "true", "yes"}
     # Render (and most PaaS providers) inject the listening port via $PORT.
+    host = os.getenv("GRADIO_SERVER_NAME", "0.0.0.0")
     port = int(os.getenv("GRADIO_SERVER_PORT") or os.getenv("PORT", "7860"))
-    demo.launch(
-        server_name=os.getenv("GRADIO_SERVER_NAME", "0.0.0.0"),
-        server_port=port,
-        show_error=True,
-        css=CSS,
-        share=share,
-        # Keep the serving container as a single Python process (no Node SSR
-        # worker) to save memory on free PaaS instances.
-        ssr_mode=False,
-    )
+    if share:
+        demo.launch(
+            server_name=host,
+            server_port=port,
+            show_error=True,
+            css=CSS,
+            share=True,
+            ssr_mode=False,
+        )
+    else:
+        import uvicorn
+
+        server_app = build_server_app()
+        print(f"[server] Gradio dashboard at /app/ · health at /healthz on {host}:{port}", flush=True)
+        uvicorn.run(
+            server_app,
+            host=host,
+            port=port,
+            log_level="info",
+            proxy_headers=True,
+            forwarded_allow_ips="*",
+        )

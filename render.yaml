@@ -5,15 +5,23 @@ services:
     plan: free
     buildCommand: pip install --upgrade pip && pip install -r requirements.txt
     startCommand: python app.py
-    # Gradio's "/" HTML page is ~3 MB and can take >5 s on Render's free CPU,
-    # which makes Render's 5-second HTTP health check time out. Gradio serves
-    # /robots.txt as a tiny static 200 response, so use it for the probe.
-    healthCheckPath: /robots.txt
+    # app.py wraps Gradio in FastAPI: "/" is a tiny landing page redirecting to
+    # "/app/" and "/healthz" is an instant JSON probe, so Render's 5-second
+    # health check / port scan never hits Gradio's slow ~3 MB index page.
+    healthCheckPath: /healthz
     autoDeploy: true
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.3
       - key: PYTHONUNBUFFERED
+        value: "1"
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: MKL_NUM_THREADS
+        value: "1"
+      - key: NUMEXPR_NUM_THREADS
         value: "1"
       - key: GRADIO_SERVER_NAME
         value: 0.0.0.0
