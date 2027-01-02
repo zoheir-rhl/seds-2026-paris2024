@@ -1,6 +1,6 @@
 # Demo video script (target: 5–7 minutes)
 
-The recorded submission video `demo/paris2024_demo.mp4` (2:33) has an English voiceover and walks through the app tabs, the ML interactive UI and the live public W&B dashboard (project runs/charts, artifacts and a monitoring run). A silent version (2:20, no audio, no subtitles) is kept as `demo/paris2024_demo_silent.mp4`. The app walkthrough can be rebuilt with `demo/record_demo.py` (set `DEMO_VOICE=1` to add an English voiceover + burned subtitles). Use the script below for a longer live presentation or a 5–7 minute recording.
+The recorded submission video `demo/paris2024_demo.mp4` (3:14) has an English voiceover and walks through the app tabs and the ML interactive UI, then clicks the “Open W&B run” link in the ML Predictor tab and browses the live public W&B monitoring run (inference metrics and log tables), the project workspace (runs/charts) and the Artifacts tab. A silent version (3:14, no audio, no subtitles) is kept as `demo/paris2024_demo_silent.mp4`. The app walkthrough can be rebuilt with `demo/record_demo.py` (set `DEMO_VOICE=1` to add an English voiceover + burned subtitles). Use the script below for a longer live presentation or a 5–7 minute recording.
 
 Record in English (interface is English). Voiceover can be French if preferred.
 Before recording, open a terminal in the project root and run:
@@ -52,15 +52,10 @@ Open `http://127.0.0.1:7860` in a browser (or the temporary share URL printed by
 
 ## 4:45–6:00 — Training & W&B MLOps
 
-1. Switch to terminal. Show `sweep.yaml` briefly.
-2. Show `model/metrics.json` results table: Logistic Regression vs Random Forest vs HistGradientBoosting on precision/recall/F1/PR-AUC; final tuned Random Forest PR-AUC = 0.760 (F1 0.681 at threshold 0.459) vs 0.185 baseline.
-3. Show the online W&B project (entity `zoheir-cole-sup-rieure-en-informatique-sidi-bel-abbes`, project `seds-2026-paris2024`):
-   - runs for comparison and 6 sweep trials (sweep `7jsg3kdj`),
-   - validation PR-AUC metric,
-   - learning-curve (loss) plots,
-   - dataset and model artifacts (publicly accessible in the project Artifacts tab),
-   - the live monitoring run (`zorn6xh3` / `wasczobo`) with inference metrics (queries, rolling probability, latency, PSI drift, feedback, inference log table),
-   - Model Registry `paris2024` collections `paris2024-medal-predictor` and `paris2024-olympic-dataset` (the registry page itself requires a W&B login; show the public artifacts tab if logged out).
+1. In the app **Tab 5 · ML Medal Predictor**, click the **“Open W&B run”** link in the monitoring panel (as in the recorded video) to open the live monitoring run in W&B. Show the inference charts (queries, rolling mean probability vs reference, predicted medals, latency, feedback, drift PSI) and the inference/feedback log tables.
+2. Open the W&B project workspace (entity `zoheir-cole-sup-rieure-en-informatique-sidi-bel-abbes`, project `seds-2026-paris2024`): runs for comparison and the 6 sweep trials (sweep `7jsg3kdj`), validation PR-AUC/recall/precision/F1/log-loss charts, monitoring runs.
+3. Open the **Artifacts** tab: dataset and model artifacts (publicly accessible). Mention the Model Registry `paris2024` link (the registry page itself requires a W&B login; the public artifacts tab is shown instead).
+4. Switch to terminal. Show `sweep.yaml` briefly and `model/metrics.json`: Logistic Regression vs Random Forest vs HistGradientBoosting on precision/recall/F1/PR-AUC; final tuned Random Forest PR-AUC = 0.760 (F1 0.681 at threshold 0.459) vs 0.185 baseline.
 4. Explain imbalance handling: class weights + threshold tuned on validation; stratified 70/15/15 split; no leakage.
 5. Explain mode selection: no API key hardcoded; online credentials come from environment or local credentials, otherwise the same script runs offline with `wandb` local runs.
 

@@ -14,7 +14,7 @@ The interface and code are in English. All missing information in the dataset is
 - **GitHub repository:** <https://github.com/zoheir-rhl/seds-2026-paris2024>
 - **Live Gradio app:** <https://paris2024-olympics-ml.onrender.com> (opens `/app/`; free instance may take ~60–80 s to wake up)
 - **Public W&B project:** <https://forge.coreweave.com/wandb/zoheir-cole-sup-rieure-en-informatique-sidi-bel-abbes/seds-2026-paris2024> (runs, sweep, loss curves, artifacts and live monitoring)
-- **Demo video:** [`demo/paris2024_demo.mp4`](demo/paris2024_demo.mp4) (2:33, English voiceover, walks through the app tabs, ML UI and the live public W&B dashboard; silent alternative: [`demo/paris2024_demo_silent.mp4`](demo/paris2024_demo_silent.mp4), 2:20)
+- **Demo video:** [`demo/paris2024_demo.mp4`](demo/paris2024_demo.mp4) (3:14, English voiceover: app tabs, ML UI, then clicks the “Open W&B run” link in the ML Predictor tab and walks through the public W&B monitoring run, project workspace and artifacts; silent alternative: [`demo/paris2024_demo_silent.mp4`](demo/paris2024_demo_silent.mp4), 3:14)
 
 ---
 
@@ -69,7 +69,7 @@ Place the CSV files in `data/`. Main files used:
 ├── CHECKLIST.md            # Requirement checklist
 ├── DEMO_SCRIPT.md          # Demo video script (5–7 min live presentation)
 ├── demo/
-│   ├── paris2024_demo.mp4         # Recorded 2:33 narrated demo (voiceover + live W&B dashboard)
+│   ├── paris2024_demo.mp4         # Recorded 3:14 narrated demo (voiceover + W&B click-through walkthrough)
 │   ├── paris2024_demo_silent.mp4  # Silent 2:20 alternative (no audio, no subtitles)
 │   └── record_demo.py             # Script that rebuilds the app walkthrough with Playwright + ffmpeg
 ├── presentation/
@@ -269,8 +269,8 @@ Render-specific fixes included:
 
 ## 9. Demo video
 
-- Primary video matching the assignment brief: `demo/paris2024_demo.mp4` (2:33, 1280×720, H.264 + AAC, **English voiceover**, no burned subtitles). It walks through the app tabs, the ML prediction/explanation/monitoring UI, and the **live public W&B dashboard** (project runs and charts, dataset/model artifacts, and the monitoring run with inference metrics and summary table).
-- Silent alternative (no audio track, no subtitles): `demo/paris2024_demo_silent.mp4` (2:20).
+- Primary video matching the assignment brief: `demo/paris2024_demo.mp4` (3:14, 1280×720, H.264 + AAC, **English voiceover**, no burned subtitles). It walks through the app tabs and the ML prediction/explanation/monitoring UI, then clicks the **“Open W&B run” link in the ML Predictor tab** and walks through the live public **W&B monitoring run** (inference metrics and log tables), the **project workspace** (runs list and validation charts) and the **Artifacts** tab (dataset and model artifacts).
+- Silent alternative (no audio track, no subtitles): `demo/paris2024_demo_silent.mp4` (3:14).
 - To rebuild the app walkthrough (app must be running on port 7860):
   ```bash
   GRADIO_SHARE=1 python app.py &
@@ -288,7 +288,7 @@ Render-specific fixes included:
 
 ## 10. Status of online actions
 
-- **W&B online:** done and verified anonymously without login — the public project page shows the runs list and charts (25 runs), the Artifacts tab exposes the dataset/model/history artifacts, and monitoring runs show inference charts and summary metrics. Model Registry links still require a W&B/CoreWeave login for anonymous visitors.
+- **W&B online:** done and verified anonymously without login — the public project page shows the runs list and charts (35 runs at the time of recording), the Artifacts tab exposes the dataset/model/history artifacts, and monitoring runs (including the one opened from the ML Predictor link in the demo video, run `qplo5qxx`) show inference charts and summary metrics. Model Registry links still require a W&B/CoreWeave login for anonymous visitors.
 - **Hugging Face Spaces upload:** attempted with the team account `zoheir31` and the prepared `hf_space_build/` folder. The Hugging Face API returned **402 Payment Required**: Gradio and Docker Spaces on `cpu-basic` now require a Hugging Face PRO subscription (only Static Spaces remain free). The Space was therefore not created; `deploy_hf.py` is ready to publish it as soon as the account has PRO or another hosting option is chosen.
 - **Render deployment:** ✅ **live** at <https://paris2024-olympics-ml.onrender.com> (redirects to `/app/`). Deployed from GitHub `main` (Blueprint, free plan) — status *Deploy succeeded*. `/` serves the tiny landing page (~1 KB, <1 s), `/healthz` returns `{"status":"ok"}` and the full Gradio dashboard is at `/app/`. Verified end-to-end from the public URL: page HTTP 200, Gradio API connected, `/predict_medal` returned a prediction, and online queries are logged to the public W&B monitoring run. Earlier failed attempts were caused by Render's startup localhost probe (fixed), the 512 MB memory limit (fixed with the compact serving model + SSR off) and the 5-second health check / port scan timing out on Gradio's ~3 MB `/` page (fixed by the FastAPI wrapper). Note: the free instance spins down after ~15 min of inactivity, so the first request can take ~60–80 s to wake it up.
 - **Temporary public demo URL:** `GRADIO_SHARE=1 python app.py` prints a `*.gradio.live` URL valid for up to one week (best effort). It is not a permanent link.

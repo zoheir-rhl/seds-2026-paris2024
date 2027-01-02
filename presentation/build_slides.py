@@ -491,7 +491,7 @@ def build():
     add_chrome(s, 13, total, "Live monitoring — queries, latency, feedback & drift")
     add_image(s, ASSETS / "monitoring_panel.png", 0.55, 1.55, 8.85, 2.62)
     add_text(s, 0.55, 4.3, 8.85, 0.26,
-             "Screenshot from the local app with monitoring enabled; on Render the same panel links to the live W&B run 9wd43a4v.",
+             "Screenshot from the local app with monitoring enabled; the Open W&B run link opens the live monitoring run shown in the demo video.",
              size=9.5, italic=True, color=GRAY)
     add_bullets(s, 0.55, 4.7, 8.85, 2.1, [
         ("Logged per prediction: ", "features, probability, predicted class, latency (ms), rolling mean probability vs reference training mean"),
@@ -503,7 +503,7 @@ def build():
     add_text(s, 9.85, 1.72, 2.75, 0.3, "Verified online", size=12.5, bold=True, color=ORANGE)
     add_bullets(s, 9.85, 2.12, 2.72, 4.0, [
         ("Render deploy: ", "WANDB_MODE=online with secret key in Render Environment"),
-        ("Live run: ", "gradio-monitoring-20270101-145210 (id 9wd43a4v)"),
+        ("Live run: ", "gradio-monitoring run (e.g. qplo5qxx) opened from the ML Predictor link"),
         ("Charts: ", "inference/total_queries, probability, latency, drift PSI, feedback"),
         ("Non-secret vars: ", "project, entity and base URL in render.yaml"),
     ], size=10.5, space=7)
@@ -576,7 +576,7 @@ def build():
         ("Live app", "https://paris2024-olympics-ml.onrender.com"),
         ("W&B project", "forge.coreweave.com/wandb/zoheir-cole-sup-rieure-en-informatique-sidi-bel-abbes/seds-2026-paris2024"),
         ("W&B registry", "forge.coreweave.com/wandb/zoheir-cole-sup-rieure-en-informatique-sidi-bel-abbes-org/registry/paris2024"),
-        ("Demo video", "demo/paris2024_demo.mp4 (2:33, English voiceover, app + live W&B dashboard)"),
+        ("Demo video", "demo/paris2024_demo.mp4 (3:14, English voiceover, app + W&B click-through)"),
     ]
     y = 3.2
     for k, v in items:
